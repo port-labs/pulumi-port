@@ -4176,6 +4176,10 @@
                     "$ref": "#/types/port:index/WorkflowNodeSelfServeTrigger:WorkflowNodeSelfServeTrigger",
                     "description": "A self service trigger node that starts the workflow from a user submitted form.\n"
                 },
+                "summary": {
+                    "$ref": "#/types/port:index/WorkflowNodeSummary:WorkflowNodeSummary",
+                    "description": "A summary node that writes Markdown to the workflow run page.\n"
+                },
                 "title": {
                     "type": "string",
                     "description": "The title of the node\n"
@@ -6133,7 +6137,7 @@
                 },
                 "onFailure": {
                     "type": "string",
-                    "description": "The action to take if the node fails. One of `continue`, `terminate`.\n"
+                    "description": "The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.\n"
                 },
                 "timeoutMinutes": {
                     "type": "integer",
@@ -6153,7 +6157,7 @@
             "properties": {
                 "onFailure": {
                     "type": "string",
-                    "description": "The action to take if the node fails. One of `continue`, `terminate`.\n"
+                    "description": "The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.\n"
                 },
                 "payload": {
                     "type": "string",
@@ -7687,6 +7691,31 @@
                 "message"
             ]
         },
+        "port:index/WorkflowNodeSummary:WorkflowNodeSummary": {
+            "properties": {
+                "onFailure": {
+                    "type": "string",
+                    "description": "The action to take if the node fails. One of `continue`, `terminate`. Defaults to `continue`.\n"
+                },
+                "summary": {
+                    "type": "string",
+                    "description": "Markdown shown on the run page. Supports JQ templates in `{{ }}`, for example `{{ .outputs.deploy.status }}`. The rendered text is limited to 10,000 characters, and `.secrets` is not allowed in the template.\n"
+                },
+                "timeoutMinutes": {
+                    "type": "integer",
+                    "description": "The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.\n"
+                }
+            },
+            "type": "object",
+            "language": {
+                "nodejs": {
+                    "requiredOutputs": [
+                        "onFailure",
+                        "timeoutMinutes"
+                    ]
+                }
+            }
+        },
         "port:index/WorkflowNodeUpsertEntity:WorkflowNodeUpsertEntity": {
             "properties": {
                 "blueprintIdentifier": {
@@ -7699,7 +7728,7 @@
                 },
                 "onFailure": {
                     "type": "string",
-                    "description": "The action to take if the node fails. One of `continue`, `terminate`.\n"
+                    "description": "The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.\n"
                 },
                 "timeoutMinutes": {
                     "type": "integer",
@@ -7771,7 +7800,7 @@
                 },
                 "onFailure": {
                     "type": "string",
-                    "description": "The action to take if the node fails. One of `continue`, `terminate`.\n"
+                    "description": "The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.\n"
                 },
                 "onTimeout": {
                     "type": "string",
@@ -7805,6 +7834,17 @@
         },
         "port:index/WorkflowNodeWorkflowTrigger:WorkflowNodeWorkflowTrigger": {
             "properties": {
+                "inputSchema": {
+                    "type": "string",
+                    "description": "A JSON schema, encoded as a JSON string, that the `input` of an `execute_workflow` node calling this trigger is validated against before the run starts. Its `type` must be `object`, and it is compiled as a draft-07 JSON Schema on save. When the input does not match, the calling node fails and this workflow does not run. When omitted, the input is not validated.\n"
+                },
+                "output": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "A map of output keys to JQ expressions evaluated against the run when it concludes successfully. The result is returned to the calling `execute_workflow` node only when it waits for completion (`wait = true`). The keys `workflowRunIdentifier`, `status` and `error` are reserved.\n"
+                },
                 "published": {
                     "type": "boolean",
                     "description": "Whether the trigger is published. When `false`, other workflows cannot execute this workflow through this trigger.\n"
