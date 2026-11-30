@@ -261,6 +261,7 @@ __all__ = [
     'WorkflowNodeSelfServeTriggerUserInputsUserPropertiesStringPropsDatasetRuleValue',
     'WorkflowNodeSelfServeTriggerUserInputsUserPropertiesStringPropsSort',
     'WorkflowNodeSelfServeTriggerUserInputsValidation',
+    'WorkflowNodeSummary',
     'WorkflowNodeUpsertEntity',
     'WorkflowNodeUpsertEntityMapping',
     'WorkflowNodeWebhook',
@@ -10156,6 +10157,7 @@ class WorkflowNode(dict):
                  links: Optional[Sequence[str]] = None,
                  schedule_trigger: Optional['outputs.WorkflowNodeScheduleTrigger'] = None,
                  self_serve_trigger: Optional['outputs.WorkflowNodeSelfServeTrigger'] = None,
+                 summary: Optional['outputs.WorkflowNodeSummary'] = None,
                  title: Optional[str] = None,
                  upsert_entity: Optional['outputs.WorkflowNodeUpsertEntity'] = None,
                  variables: Optional[Mapping[str, str]] = None,
@@ -10177,6 +10179,7 @@ class WorkflowNode(dict):
         :param Sequence[str] links: Link templates (supporting `{{ .result.field }}` interpolation) evaluated when the node run completes (max 3)
         :param 'WorkflowNodeScheduleTriggerArgs' schedule_trigger: A schedule trigger node that starts the workflow on a cron schedule.
         :param 'WorkflowNodeSelfServeTriggerArgs' self_serve_trigger: A self service trigger node that starts the workflow from a user submitted form.
+        :param 'WorkflowNodeSummaryArgs' summary: A summary node that writes Markdown to the workflow run page.
         :param str title: The title of the node
         :param 'WorkflowNodeUpsertEntityArgs' upsert_entity: An upsert entity node that creates or updates an entity in the catalog.
         :param Mapping[str, str] variables: Named expressions made available to the node at run time
@@ -10211,6 +10214,8 @@ class WorkflowNode(dict):
             pulumi.set(__self__, "schedule_trigger", schedule_trigger)
         if self_serve_trigger is not None:
             pulumi.set(__self__, "self_serve_trigger", self_serve_trigger)
+        if summary is not None:
+            pulumi.set(__self__, "summary", summary)
         if title is not None:
             pulumi.set(__self__, "title", title)
         if upsert_entity is not None:
@@ -10335,6 +10340,14 @@ class WorkflowNode(dict):
         A self service trigger node that starts the workflow from a user submitted form.
         """
         return pulumi.get(self, "self_serve_trigger")
+
+    @property
+    @pulumi.getter
+    def summary(self) -> Optional['outputs.WorkflowNodeSummary']:
+        """
+        A summary node that writes Markdown to the workflow run page.
+        """
+        return pulumi.get(self, "summary")
 
     @property
     @pulumi.getter
@@ -15545,7 +15558,7 @@ class WorkflowNodeIntegrationAction(dict):
         :param str installation_id: The installation id of the integration.
         :param str integration_invocation_type: The invocation type of the integration action.
         :param str integration_provider: The provider of the integration action.
-        :param str on_failure: The action to take if the node fails. One of `continue`, `terminate`.
+        :param str on_failure: The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
         :param int timeout_minutes: The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default per run: `4320` for every `cursor-cloud-agents` action, `1440` otherwise.
         """
         if execution_properties is not None:
@@ -15597,7 +15610,7 @@ class WorkflowNodeIntegrationAction(dict):
     @pulumi.getter(name="onFailure")
     def on_failure(self) -> Optional[str]:
         """
-        The action to take if the node fails. One of `continue`, `terminate`.
+        The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
         """
         return pulumi.get(self, "on_failure")
 
@@ -15636,7 +15649,7 @@ class WorkflowNodeKafka(dict):
                  payload: Optional[str] = None,
                  timeout_minutes: Optional[int] = None):
         """
-        :param str on_failure: The action to take if the node fails. One of `continue`, `terminate`.
+        :param str on_failure: The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
         :param str payload: The Kafka message payload as a JSON encoded string.
         :param int timeout_minutes: The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
         """
@@ -15651,7 +15664,7 @@ class WorkflowNodeKafka(dict):
     @pulumi.getter(name="onFailure")
     def on_failure(self) -> Optional[str]:
         """
-        The action to take if the node fails. One of `continue`, `terminate`.
+        The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
         """
         return pulumi.get(self, "on_failure")
 
@@ -19901,6 +19914,68 @@ class WorkflowNodeSelfServeTriggerUserInputsValidation(dict):
 
 
 @pulumi.output_type
+class WorkflowNodeSummary(dict):
+    @staticmethod
+    def __key_warning(key: str):
+        suggest = None
+        if key == "onFailure":
+            suggest = "on_failure"
+        elif key == "timeoutMinutes":
+            suggest = "timeout_minutes"
+
+        if suggest:
+            pulumi.log.warn(f"Key '{key}' not found in WorkflowNodeSummary. Access the value via the '{suggest}' property getter instead.")
+
+    def __getitem__(self, key: str) -> Any:
+        WorkflowNodeSummary.__key_warning(key)
+        return super().__getitem__(key)
+
+    def get(self, key: str, default = None) -> Any:
+        WorkflowNodeSummary.__key_warning(key)
+        return super().get(key, default)
+
+    def __init__(__self__, *,
+                 on_failure: Optional[str] = None,
+                 summary: Optional[str] = None,
+                 timeout_minutes: Optional[int] = None):
+        """
+        :param str on_failure: The action to take if the node fails. One of `continue`, `terminate`. Defaults to `continue`.
+        :param str summary: Markdown shown on the run page. Supports JQ templates in `{{ }}`, for example `{{ .outputs.deploy.status }}`. The rendered text is limited to 10,000 characters, and `.secrets` is not allowed in the template.
+        :param int timeout_minutes: The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
+        """
+        if on_failure is not None:
+            pulumi.set(__self__, "on_failure", on_failure)
+        if summary is not None:
+            pulumi.set(__self__, "summary", summary)
+        if timeout_minutes is not None:
+            pulumi.set(__self__, "timeout_minutes", timeout_minutes)
+
+    @property
+    @pulumi.getter(name="onFailure")
+    def on_failure(self) -> Optional[str]:
+        """
+        The action to take if the node fails. One of `continue`, `terminate`. Defaults to `continue`.
+        """
+        return pulumi.get(self, "on_failure")
+
+    @property
+    @pulumi.getter
+    def summary(self) -> Optional[str]:
+        """
+        Markdown shown on the run page. Supports JQ templates in `{{ }}`, for example `{{ .outputs.deploy.status }}`. The rendered text is limited to 10,000 characters, and `.secrets` is not allowed in the template.
+        """
+        return pulumi.get(self, "summary")
+
+    @property
+    @pulumi.getter(name="timeoutMinutes")
+    def timeout_minutes(self) -> Optional[int]:
+        """
+        The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
+        """
+        return pulumi.get(self, "timeout_minutes")
+
+
+@pulumi.output_type
 class WorkflowNodeUpsertEntity(dict):
     @staticmethod
     def __key_warning(key: str):
@@ -19931,7 +20006,7 @@ class WorkflowNodeUpsertEntity(dict):
         """
         :param str blueprint_identifier: The identifier of the blueprint to upsert into.
         :param 'WorkflowNodeUpsertEntityMappingArgs' mapping: The entity fields to upsert.
-        :param str on_failure: The action to take if the node fails. One of `continue`, `terminate`.
+        :param str on_failure: The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
         :param int timeout_minutes: The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
         """
         if blueprint_identifier is not None:
@@ -19963,7 +20038,7 @@ class WorkflowNodeUpsertEntity(dict):
     @pulumi.getter(name="onFailure")
     def on_failure(self) -> Optional[str]:
         """
-        The action to take if the node fails. One of `continue`, `terminate`.
+        The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
         """
         return pulumi.get(self, "on_failure")
 
@@ -20093,7 +20168,7 @@ class WorkflowNodeWebhook(dict):
         :param str body: The request body as a JSON encoded string.
         :param Mapping[str, str] headers: The HTTP headers of the request.
         :param str method: The HTTP method. One of `GET`, `POST`, `PUT`, `PATCH`, `DELETE`.
-        :param str on_failure: The action to take if the node fails. One of `continue`, `terminate`.
+        :param str on_failure: The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
         :param str on_timeout: The action to take if the webhook times out. One of `fail`, `continue`.
         :param bool synchronized: Whether the request is sent synchronously.
         :param int timeout_minutes: The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default per run: `1440` when `agent` is true or `synchronized` is false, `60` otherwise.
@@ -20154,7 +20229,7 @@ class WorkflowNodeWebhook(dict):
     @pulumi.getter(name="onFailure")
     def on_failure(self) -> Optional[str]:
         """
-        The action to take if the node fails. One of `continue`, `terminate`.
+        The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
         """
         return pulumi.get(self, "on_failure")
 
@@ -20193,13 +20268,54 @@ class WorkflowNodeWebhook(dict):
 
 @pulumi.output_type
 class WorkflowNodeWorkflowTrigger(dict):
+    @staticmethod
+    def __key_warning(key: str):
+        suggest = None
+        if key == "inputSchema":
+            suggest = "input_schema"
+
+        if suggest:
+            pulumi.log.warn(f"Key '{key}' not found in WorkflowNodeWorkflowTrigger. Access the value via the '{suggest}' property getter instead.")
+
+    def __getitem__(self, key: str) -> Any:
+        WorkflowNodeWorkflowTrigger.__key_warning(key)
+        return super().__getitem__(key)
+
+    def get(self, key: str, default = None) -> Any:
+        WorkflowNodeWorkflowTrigger.__key_warning(key)
+        return super().get(key, default)
+
     def __init__(__self__, *,
+                 input_schema: Optional[str] = None,
+                 output: Optional[Mapping[str, str]] = None,
                  published: Optional[bool] = None):
         """
+        :param str input_schema: A JSON schema, encoded as a JSON string, that the `input` of an `execute_workflow` node calling this trigger is validated against before the run starts. Its `type` must be `object`, and it is compiled as a draft-07 JSON Schema on save. When the input does not match, the calling node fails and this workflow does not run. When omitted, the input is not validated.
+        :param Mapping[str, str] output: A map of output keys to JQ expressions evaluated against the run when it concludes successfully. The result is returned to the calling `execute_workflow` node only when it waits for completion (`wait = true`). The keys `workflowRunIdentifier`, `status` and `error` are reserved.
         :param bool published: Whether the trigger is published. When `false`, other workflows cannot execute this workflow through this trigger.
         """
+        if input_schema is not None:
+            pulumi.set(__self__, "input_schema", input_schema)
+        if output is not None:
+            pulumi.set(__self__, "output", output)
         if published is not None:
             pulumi.set(__self__, "published", published)
+
+    @property
+    @pulumi.getter(name="inputSchema")
+    def input_schema(self) -> Optional[str]:
+        """
+        A JSON schema, encoded as a JSON string, that the `input` of an `execute_workflow` node calling this trigger is validated against before the run starts. Its `type` must be `object`, and it is compiled as a draft-07 JSON Schema on save. When the input does not match, the calling node fails and this workflow does not run. When omitted, the input is not validated.
+        """
+        return pulumi.get(self, "input_schema")
+
+    @property
+    @pulumi.getter
+    def output(self) -> Optional[Mapping[str, str]]:
+        """
+        A map of output keys to JQ expressions evaluated against the run when it concludes successfully. The result is returned to the calling `execute_workflow` node only when it waits for completion (`wait = true`). The keys `workflowRunIdentifier`, `status` and `error` are reserved.
+        """
+        return pulumi.get(self, "output")
 
     @property
     @pulumi.getter

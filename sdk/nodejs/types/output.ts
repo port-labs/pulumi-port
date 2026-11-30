@@ -2975,6 +2975,10 @@ export interface WorkflowNode {
      */
     selfServeTrigger?: outputs.WorkflowNodeSelfServeTrigger;
     /**
+     * A summary node that writes Markdown to the workflow run page.
+     */
+    summary?: outputs.WorkflowNodeSummary;
+    /**
      * The title of the node
      */
     title?: string;
@@ -4468,7 +4472,7 @@ export interface WorkflowNodeIntegrationAction {
      */
     integrationProvider?: string;
     /**
-     * The action to take if the node fails. One of `continue`, `terminate`.
+     * The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
      */
     onFailure: string;
     /**
@@ -4479,7 +4483,7 @@ export interface WorkflowNodeIntegrationAction {
 
 export interface WorkflowNodeKafka {
     /**
-     * The action to take if the node fails. One of `continue`, `terminate`.
+     * The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
      */
     onFailure: string;
     /**
@@ -5680,6 +5684,21 @@ export interface WorkflowNodeSelfServeTriggerUserInputsValidation {
     message: string;
 }
 
+export interface WorkflowNodeSummary {
+    /**
+     * The action to take if the node fails. One of `continue`, `terminate`. Defaults to `continue`.
+     */
+    onFailure: string;
+    /**
+     * Markdown shown on the run page. Supports JQ templates in `{{ }}`, for example `{{ .outputs.deploy.status }}`. The rendered text is limited to 10,000 characters, and `.secrets` is not allowed in the template.
+     */
+    summary?: string;
+    /**
+     * The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
+     */
+    timeoutMinutes: number;
+}
+
 export interface WorkflowNodeUpsertEntity {
     /**
      * The identifier of the blueprint to upsert into.
@@ -5690,7 +5709,7 @@ export interface WorkflowNodeUpsertEntity {
      */
     mapping?: outputs.WorkflowNodeUpsertEntityMapping;
     /**
-     * The action to take if the node fails. One of `continue`, `terminate`.
+     * The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
      */
     onFailure: string;
     /**
@@ -5744,7 +5763,7 @@ export interface WorkflowNodeWebhook {
      */
     method: string;
     /**
-     * The action to take if the node fails. One of `continue`, `terminate`.
+     * The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
      */
     onFailure: string;
     /**
@@ -5766,6 +5785,14 @@ export interface WorkflowNodeWebhook {
 }
 
 export interface WorkflowNodeWorkflowTrigger {
+    /**
+     * A JSON schema, encoded as a JSON string, that the `input` of an `executeWorkflow` node calling this trigger is validated against before the run starts. Its `type` must be `object`, and it is compiled as a draft-07 JSON Schema on save. When the input does not match, the calling node fails and this workflow does not run. When omitted, the input is not validated.
+     */
+    inputSchema?: string;
+    /**
+     * A map of output keys to JQ expressions evaluated against the run when it concludes successfully. The result is returned to the calling `executeWorkflow` node only when it waits for completion (`wait = true`). The keys `workflowRunIdentifier`, `status` and `error` are reserved.
+     */
+    output?: {[key: string]: string};
     /**
      * Whether the trigger is published. When `false`, other workflows cannot execute this workflow through this trigger.
      */

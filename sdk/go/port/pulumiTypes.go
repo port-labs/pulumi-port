@@ -23132,6 +23132,8 @@ type WorkflowNode struct {
 	ScheduleTrigger *WorkflowNodeScheduleTrigger `pulumi:"scheduleTrigger"`
 	// A self service trigger node that starts the workflow from a user submitted form.
 	SelfServeTrigger *WorkflowNodeSelfServeTrigger `pulumi:"selfServeTrigger"`
+	// A summary node that writes Markdown to the workflow run page.
+	Summary *WorkflowNodeSummary `pulumi:"summary"`
 	// The title of the node
 	Title *string `pulumi:"title"`
 	// An upsert entity node that creates or updates an entity in the catalog.
@@ -23186,6 +23188,8 @@ type WorkflowNodeArgs struct {
 	ScheduleTrigger WorkflowNodeScheduleTriggerPtrInput `pulumi:"scheduleTrigger"`
 	// A self service trigger node that starts the workflow from a user submitted form.
 	SelfServeTrigger WorkflowNodeSelfServeTriggerPtrInput `pulumi:"selfServeTrigger"`
+	// A summary node that writes Markdown to the workflow run page.
+	Summary WorkflowNodeSummaryPtrInput `pulumi:"summary"`
 	// The title of the node
 	Title pulumi.StringPtrInput `pulumi:"title"`
 	// An upsert entity node that creates or updates an entity in the catalog.
@@ -23319,6 +23323,11 @@ func (o WorkflowNodeOutput) ScheduleTrigger() WorkflowNodeScheduleTriggerPtrOutp
 // A self service trigger node that starts the workflow from a user submitted form.
 func (o WorkflowNodeOutput) SelfServeTrigger() WorkflowNodeSelfServeTriggerPtrOutput {
 	return o.ApplyT(func(v WorkflowNode) *WorkflowNodeSelfServeTrigger { return v.SelfServeTrigger }).(WorkflowNodeSelfServeTriggerPtrOutput)
+}
+
+// A summary node that writes Markdown to the workflow run page.
+func (o WorkflowNodeOutput) Summary() WorkflowNodeSummaryPtrOutput {
+	return o.ApplyT(func(v WorkflowNode) *WorkflowNodeSummary { return v.Summary }).(WorkflowNodeSummaryPtrOutput)
 }
 
 // The title of the node
@@ -33390,7 +33399,7 @@ type WorkflowNodeIntegrationAction struct {
 	IntegrationInvocationType *string `pulumi:"integrationInvocationType"`
 	// The provider of the integration action.
 	IntegrationProvider *string `pulumi:"integrationProvider"`
-	// The action to take if the node fails. One of `continue`, `terminate`.
+	// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 	OnFailure *string `pulumi:"onFailure"`
 	// The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default per run: `4320` for every `cursor-cloud-agents` action, `1440` otherwise.
 	TimeoutMinutes *int `pulumi:"timeoutMinutes"`
@@ -33416,7 +33425,7 @@ type WorkflowNodeIntegrationActionArgs struct {
 	IntegrationInvocationType pulumi.StringPtrInput `pulumi:"integrationInvocationType"`
 	// The provider of the integration action.
 	IntegrationProvider pulumi.StringPtrInput `pulumi:"integrationProvider"`
-	// The action to take if the node fails. One of `continue`, `terminate`.
+	// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 	OnFailure pulumi.StringPtrInput `pulumi:"onFailure"`
 	// The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default per run: `4320` for every `cursor-cloud-agents` action, `1440` otherwise.
 	TimeoutMinutes pulumi.IntPtrInput `pulumi:"timeoutMinutes"`
@@ -33519,7 +33528,7 @@ func (o WorkflowNodeIntegrationActionOutput) IntegrationProvider() pulumi.String
 	return o.ApplyT(func(v WorkflowNodeIntegrationAction) *string { return v.IntegrationProvider }).(pulumi.StringPtrOutput)
 }
 
-// The action to take if the node fails. One of `continue`, `terminate`.
+// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 func (o WorkflowNodeIntegrationActionOutput) OnFailure() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkflowNodeIntegrationAction) *string { return v.OnFailure }).(pulumi.StringPtrOutput)
 }
@@ -33593,7 +33602,7 @@ func (o WorkflowNodeIntegrationActionPtrOutput) IntegrationProvider() pulumi.Str
 	}).(pulumi.StringPtrOutput)
 }
 
-// The action to take if the node fails. One of `continue`, `terminate`.
+// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 func (o WorkflowNodeIntegrationActionPtrOutput) OnFailure() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *WorkflowNodeIntegrationAction) *string {
 		if v == nil {
@@ -33614,7 +33623,7 @@ func (o WorkflowNodeIntegrationActionPtrOutput) TimeoutMinutes() pulumi.IntPtrOu
 }
 
 type WorkflowNodeKafka struct {
-	// The action to take if the node fails. One of `continue`, `terminate`.
+	// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 	OnFailure *string `pulumi:"onFailure"`
 	// The Kafka message payload as a JSON encoded string.
 	Payload *string `pulumi:"payload"`
@@ -33634,7 +33643,7 @@ type WorkflowNodeKafkaInput interface {
 }
 
 type WorkflowNodeKafkaArgs struct {
-	// The action to take if the node fails. One of `continue`, `terminate`.
+	// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 	OnFailure pulumi.StringPtrInput `pulumi:"onFailure"`
 	// The Kafka message payload as a JSON encoded string.
 	Payload pulumi.StringPtrInput `pulumi:"payload"`
@@ -33719,7 +33728,7 @@ func (o WorkflowNodeKafkaOutput) ToWorkflowNodeKafkaPtrOutputWithContext(ctx con
 	}).(WorkflowNodeKafkaPtrOutput)
 }
 
-// The action to take if the node fails. One of `continue`, `terminate`.
+// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 func (o WorkflowNodeKafkaOutput) OnFailure() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkflowNodeKafka) *string { return v.OnFailure }).(pulumi.StringPtrOutput)
 }
@@ -33758,7 +33767,7 @@ func (o WorkflowNodeKafkaPtrOutput) Elem() WorkflowNodeKafkaOutput {
 	}).(WorkflowNodeKafkaOutput)
 }
 
-// The action to take if the node fails. One of `continue`, `terminate`.
+// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 func (o WorkflowNodeKafkaPtrOutput) OnFailure() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *WorkflowNodeKafka) *string {
 		if v == nil {
@@ -41553,12 +41562,187 @@ func (o WorkflowNodeSelfServeTriggerUserInputsValidationArrayOutput) Index(i pul
 	}).(WorkflowNodeSelfServeTriggerUserInputsValidationOutput)
 }
 
+type WorkflowNodeSummary struct {
+	// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `continue`.
+	OnFailure *string `pulumi:"onFailure"`
+	// Markdown shown on the run page. Supports JQ templates in `{{ }}`, for example `{{ .outputs.deploy.status }}`. The rendered text is limited to 10,000 characters, and `.secrets` is not allowed in the template.
+	Summary *string `pulumi:"summary"`
+	// The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
+	TimeoutMinutes *int `pulumi:"timeoutMinutes"`
+}
+
+// WorkflowNodeSummaryInput is an input type that accepts WorkflowNodeSummaryArgs and WorkflowNodeSummaryOutput values.
+// You can construct a concrete instance of `WorkflowNodeSummaryInput` via:
+//
+//	WorkflowNodeSummaryArgs{...}
+type WorkflowNodeSummaryInput interface {
+	pulumi.Input
+
+	ToWorkflowNodeSummaryOutput() WorkflowNodeSummaryOutput
+	ToWorkflowNodeSummaryOutputWithContext(context.Context) WorkflowNodeSummaryOutput
+}
+
+type WorkflowNodeSummaryArgs struct {
+	// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `continue`.
+	OnFailure pulumi.StringPtrInput `pulumi:"onFailure"`
+	// Markdown shown on the run page. Supports JQ templates in `{{ }}`, for example `{{ .outputs.deploy.status }}`. The rendered text is limited to 10,000 characters, and `.secrets` is not allowed in the template.
+	Summary pulumi.StringPtrInput `pulumi:"summary"`
+	// The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
+	TimeoutMinutes pulumi.IntPtrInput `pulumi:"timeoutMinutes"`
+}
+
+func (WorkflowNodeSummaryArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkflowNodeSummary)(nil)).Elem()
+}
+
+func (i WorkflowNodeSummaryArgs) ToWorkflowNodeSummaryOutput() WorkflowNodeSummaryOutput {
+	return i.ToWorkflowNodeSummaryOutputWithContext(context.Background())
+}
+
+func (i WorkflowNodeSummaryArgs) ToWorkflowNodeSummaryOutputWithContext(ctx context.Context) WorkflowNodeSummaryOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkflowNodeSummaryOutput)
+}
+
+func (i WorkflowNodeSummaryArgs) ToWorkflowNodeSummaryPtrOutput() WorkflowNodeSummaryPtrOutput {
+	return i.ToWorkflowNodeSummaryPtrOutputWithContext(context.Background())
+}
+
+func (i WorkflowNodeSummaryArgs) ToWorkflowNodeSummaryPtrOutputWithContext(ctx context.Context) WorkflowNodeSummaryPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkflowNodeSummaryOutput).ToWorkflowNodeSummaryPtrOutputWithContext(ctx)
+}
+
+// WorkflowNodeSummaryPtrInput is an input type that accepts WorkflowNodeSummaryArgs, WorkflowNodeSummaryPtr and WorkflowNodeSummaryPtrOutput values.
+// You can construct a concrete instance of `WorkflowNodeSummaryPtrInput` via:
+//
+//	        WorkflowNodeSummaryArgs{...}
+//
+//	or:
+//
+//	        nil
+type WorkflowNodeSummaryPtrInput interface {
+	pulumi.Input
+
+	ToWorkflowNodeSummaryPtrOutput() WorkflowNodeSummaryPtrOutput
+	ToWorkflowNodeSummaryPtrOutputWithContext(context.Context) WorkflowNodeSummaryPtrOutput
+}
+
+type workflowNodeSummaryPtrType WorkflowNodeSummaryArgs
+
+func WorkflowNodeSummaryPtr(v *WorkflowNodeSummaryArgs) WorkflowNodeSummaryPtrInput {
+	return (*workflowNodeSummaryPtrType)(v)
+}
+
+func (*workflowNodeSummaryPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**WorkflowNodeSummary)(nil)).Elem()
+}
+
+func (i *workflowNodeSummaryPtrType) ToWorkflowNodeSummaryPtrOutput() WorkflowNodeSummaryPtrOutput {
+	return i.ToWorkflowNodeSummaryPtrOutputWithContext(context.Background())
+}
+
+func (i *workflowNodeSummaryPtrType) ToWorkflowNodeSummaryPtrOutputWithContext(ctx context.Context) WorkflowNodeSummaryPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkflowNodeSummaryPtrOutput)
+}
+
+type WorkflowNodeSummaryOutput struct{ *pulumi.OutputState }
+
+func (WorkflowNodeSummaryOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkflowNodeSummary)(nil)).Elem()
+}
+
+func (o WorkflowNodeSummaryOutput) ToWorkflowNodeSummaryOutput() WorkflowNodeSummaryOutput {
+	return o
+}
+
+func (o WorkflowNodeSummaryOutput) ToWorkflowNodeSummaryOutputWithContext(ctx context.Context) WorkflowNodeSummaryOutput {
+	return o
+}
+
+func (o WorkflowNodeSummaryOutput) ToWorkflowNodeSummaryPtrOutput() WorkflowNodeSummaryPtrOutput {
+	return o.ToWorkflowNodeSummaryPtrOutputWithContext(context.Background())
+}
+
+func (o WorkflowNodeSummaryOutput) ToWorkflowNodeSummaryPtrOutputWithContext(ctx context.Context) WorkflowNodeSummaryPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v WorkflowNodeSummary) *WorkflowNodeSummary {
+		return &v
+	}).(WorkflowNodeSummaryPtrOutput)
+}
+
+// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `continue`.
+func (o WorkflowNodeSummaryOutput) OnFailure() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v WorkflowNodeSummary) *string { return v.OnFailure }).(pulumi.StringPtrOutput)
+}
+
+// Markdown shown on the run page. Supports JQ templates in `{{ }}`, for example `{{ .outputs.deploy.status }}`. The rendered text is limited to 10,000 characters, and `.secrets` is not allowed in the template.
+func (o WorkflowNodeSummaryOutput) Summary() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v WorkflowNodeSummary) *string { return v.Summary }).(pulumi.StringPtrOutput)
+}
+
+// The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
+func (o WorkflowNodeSummaryOutput) TimeoutMinutes() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v WorkflowNodeSummary) *int { return v.TimeoutMinutes }).(pulumi.IntPtrOutput)
+}
+
+type WorkflowNodeSummaryPtrOutput struct{ *pulumi.OutputState }
+
+func (WorkflowNodeSummaryPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**WorkflowNodeSummary)(nil)).Elem()
+}
+
+func (o WorkflowNodeSummaryPtrOutput) ToWorkflowNodeSummaryPtrOutput() WorkflowNodeSummaryPtrOutput {
+	return o
+}
+
+func (o WorkflowNodeSummaryPtrOutput) ToWorkflowNodeSummaryPtrOutputWithContext(ctx context.Context) WorkflowNodeSummaryPtrOutput {
+	return o
+}
+
+func (o WorkflowNodeSummaryPtrOutput) Elem() WorkflowNodeSummaryOutput {
+	return o.ApplyT(func(v *WorkflowNodeSummary) WorkflowNodeSummary {
+		if v != nil {
+			return *v
+		}
+		var ret WorkflowNodeSummary
+		return ret
+	}).(WorkflowNodeSummaryOutput)
+}
+
+// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `continue`.
+func (o WorkflowNodeSummaryPtrOutput) OnFailure() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *WorkflowNodeSummary) *string {
+		if v == nil {
+			return nil
+		}
+		return v.OnFailure
+	}).(pulumi.StringPtrOutput)
+}
+
+// Markdown shown on the run page. Supports JQ templates in `{{ }}`, for example `{{ .outputs.deploy.status }}`. The rendered text is limited to 10,000 characters, and `.secrets` is not allowed in the template.
+func (o WorkflowNodeSummaryPtrOutput) Summary() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *WorkflowNodeSummary) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Summary
+	}).(pulumi.StringPtrOutput)
+}
+
+// The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
+func (o WorkflowNodeSummaryPtrOutput) TimeoutMinutes() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *WorkflowNodeSummary) *int {
+		if v == nil {
+			return nil
+		}
+		return v.TimeoutMinutes
+	}).(pulumi.IntPtrOutput)
+}
+
 type WorkflowNodeUpsertEntity struct {
 	// The identifier of the blueprint to upsert into.
 	BlueprintIdentifier *string `pulumi:"blueprintIdentifier"`
 	// The entity fields to upsert.
 	Mapping *WorkflowNodeUpsertEntityMapping `pulumi:"mapping"`
-	// The action to take if the node fails. One of `continue`, `terminate`.
+	// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 	OnFailure *string `pulumi:"onFailure"`
 	// The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
 	TimeoutMinutes *int `pulumi:"timeoutMinutes"`
@@ -41580,7 +41764,7 @@ type WorkflowNodeUpsertEntityArgs struct {
 	BlueprintIdentifier pulumi.StringPtrInput `pulumi:"blueprintIdentifier"`
 	// The entity fields to upsert.
 	Mapping WorkflowNodeUpsertEntityMappingPtrInput `pulumi:"mapping"`
-	// The action to take if the node fails. One of `continue`, `terminate`.
+	// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 	OnFailure pulumi.StringPtrInput `pulumi:"onFailure"`
 	// The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
 	TimeoutMinutes pulumi.IntPtrInput `pulumi:"timeoutMinutes"`
@@ -41673,7 +41857,7 @@ func (o WorkflowNodeUpsertEntityOutput) Mapping() WorkflowNodeUpsertEntityMappin
 	return o.ApplyT(func(v WorkflowNodeUpsertEntity) *WorkflowNodeUpsertEntityMapping { return v.Mapping }).(WorkflowNodeUpsertEntityMappingPtrOutput)
 }
 
-// The action to take if the node fails. One of `continue`, `terminate`.
+// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 func (o WorkflowNodeUpsertEntityOutput) OnFailure() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkflowNodeUpsertEntity) *string { return v.OnFailure }).(pulumi.StringPtrOutput)
 }
@@ -41727,7 +41911,7 @@ func (o WorkflowNodeUpsertEntityPtrOutput) Mapping() WorkflowNodeUpsertEntityMap
 	}).(WorkflowNodeUpsertEntityMappingPtrOutput)
 }
 
-// The action to take if the node fails. One of `continue`, `terminate`.
+// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 func (o WorkflowNodeUpsertEntityPtrOutput) OnFailure() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *WorkflowNodeUpsertEntity) *string {
 		if v == nil {
@@ -41988,7 +42172,7 @@ type WorkflowNodeWebhook struct {
 	Headers map[string]string `pulumi:"headers"`
 	// The HTTP method. One of `GET`, `POST`, `PUT`, `PATCH`, `DELETE`.
 	Method *string `pulumi:"method"`
-	// The action to take if the node fails. One of `continue`, `terminate`.
+	// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 	OnFailure *string `pulumi:"onFailure"`
 	// The action to take if the webhook times out. One of `fail`, `continue`.
 	OnTimeout *string `pulumi:"onTimeout"`
@@ -42020,7 +42204,7 @@ type WorkflowNodeWebhookArgs struct {
 	Headers pulumi.StringMapInput `pulumi:"headers"`
 	// The HTTP method. One of `GET`, `POST`, `PUT`, `PATCH`, `DELETE`.
 	Method pulumi.StringPtrInput `pulumi:"method"`
-	// The action to take if the node fails. One of `continue`, `terminate`.
+	// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 	OnFailure pulumi.StringPtrInput `pulumi:"onFailure"`
 	// The action to take if the webhook times out. One of `fail`, `continue`.
 	OnTimeout pulumi.StringPtrInput `pulumi:"onTimeout"`
@@ -42129,7 +42313,7 @@ func (o WorkflowNodeWebhookOutput) Method() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkflowNodeWebhook) *string { return v.Method }).(pulumi.StringPtrOutput)
 }
 
-// The action to take if the node fails. One of `continue`, `terminate`.
+// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 func (o WorkflowNodeWebhookOutput) OnFailure() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkflowNodeWebhook) *string { return v.OnFailure }).(pulumi.StringPtrOutput)
 }
@@ -42218,7 +42402,7 @@ func (o WorkflowNodeWebhookPtrOutput) Method() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// The action to take if the node fails. One of `continue`, `terminate`.
+// The action to take if the node fails. One of `continue`, `terminate`. Defaults to `terminate`.
 func (o WorkflowNodeWebhookPtrOutput) OnFailure() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *WorkflowNodeWebhook) *string {
 		if v == nil {
@@ -42269,6 +42453,10 @@ func (o WorkflowNodeWebhookPtrOutput) Url() pulumi.StringPtrOutput {
 }
 
 type WorkflowNodeWorkflowTrigger struct {
+	// A JSON schema, encoded as a JSON string, that the `input` of an `executeWorkflow` node calling this trigger is validated against before the run starts. Its `type` must be `object`, and it is compiled as a draft-07 JSON Schema on save. When the input does not match, the calling node fails and this workflow does not run. When omitted, the input is not validated.
+	InputSchema *string `pulumi:"inputSchema"`
+	// A map of output keys to JQ expressions evaluated against the run when it concludes successfully. The result is returned to the calling `executeWorkflow` node only when it waits for completion (`wait = true`). The keys `workflowRunIdentifier`, `status` and `error` are reserved.
+	Output map[string]string `pulumi:"output"`
 	// Whether the trigger is published. When `false`, other workflows cannot execute this workflow through this trigger.
 	Published *bool `pulumi:"published"`
 }
@@ -42285,6 +42473,10 @@ type WorkflowNodeWorkflowTriggerInput interface {
 }
 
 type WorkflowNodeWorkflowTriggerArgs struct {
+	// A JSON schema, encoded as a JSON string, that the `input` of an `executeWorkflow` node calling this trigger is validated against before the run starts. Its `type` must be `object`, and it is compiled as a draft-07 JSON Schema on save. When the input does not match, the calling node fails and this workflow does not run. When omitted, the input is not validated.
+	InputSchema pulumi.StringPtrInput `pulumi:"inputSchema"`
+	// A map of output keys to JQ expressions evaluated against the run when it concludes successfully. The result is returned to the calling `executeWorkflow` node only when it waits for completion (`wait = true`). The keys `workflowRunIdentifier`, `status` and `error` are reserved.
+	Output pulumi.StringMapInput `pulumi:"output"`
 	// Whether the trigger is published. When `false`, other workflows cannot execute this workflow through this trigger.
 	Published pulumi.BoolPtrInput `pulumi:"published"`
 }
@@ -42366,6 +42558,16 @@ func (o WorkflowNodeWorkflowTriggerOutput) ToWorkflowNodeWorkflowTriggerPtrOutpu
 	}).(WorkflowNodeWorkflowTriggerPtrOutput)
 }
 
+// A JSON schema, encoded as a JSON string, that the `input` of an `executeWorkflow` node calling this trigger is validated against before the run starts. Its `type` must be `object`, and it is compiled as a draft-07 JSON Schema on save. When the input does not match, the calling node fails and this workflow does not run. When omitted, the input is not validated.
+func (o WorkflowNodeWorkflowTriggerOutput) InputSchema() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v WorkflowNodeWorkflowTrigger) *string { return v.InputSchema }).(pulumi.StringPtrOutput)
+}
+
+// A map of output keys to JQ expressions evaluated against the run when it concludes successfully. The result is returned to the calling `executeWorkflow` node only when it waits for completion (`wait = true`). The keys `workflowRunIdentifier`, `status` and `error` are reserved.
+func (o WorkflowNodeWorkflowTriggerOutput) Output() pulumi.StringMapOutput {
+	return o.ApplyT(func(v WorkflowNodeWorkflowTrigger) map[string]string { return v.Output }).(pulumi.StringMapOutput)
+}
+
 // Whether the trigger is published. When `false`, other workflows cannot execute this workflow through this trigger.
 func (o WorkflowNodeWorkflowTriggerOutput) Published() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v WorkflowNodeWorkflowTrigger) *bool { return v.Published }).(pulumi.BoolPtrOutput)
@@ -42393,6 +42595,26 @@ func (o WorkflowNodeWorkflowTriggerPtrOutput) Elem() WorkflowNodeWorkflowTrigger
 		var ret WorkflowNodeWorkflowTrigger
 		return ret
 	}).(WorkflowNodeWorkflowTriggerOutput)
+}
+
+// A JSON schema, encoded as a JSON string, that the `input` of an `executeWorkflow` node calling this trigger is validated against before the run starts. Its `type` must be `object`, and it is compiled as a draft-07 JSON Schema on save. When the input does not match, the calling node fails and this workflow does not run. When omitted, the input is not validated.
+func (o WorkflowNodeWorkflowTriggerPtrOutput) InputSchema() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *WorkflowNodeWorkflowTrigger) *string {
+		if v == nil {
+			return nil
+		}
+		return v.InputSchema
+	}).(pulumi.StringPtrOutput)
+}
+
+// A map of output keys to JQ expressions evaluated against the run when it concludes successfully. The result is returned to the calling `executeWorkflow` node only when it waits for completion (`wait = true`). The keys `workflowRunIdentifier`, `status` and `error` are reserved.
+func (o WorkflowNodeWorkflowTriggerPtrOutput) Output() pulumi.StringMapOutput {
+	return o.ApplyT(func(v *WorkflowNodeWorkflowTrigger) map[string]string {
+		if v == nil {
+			return nil
+		}
+		return v.Output
+	}).(pulumi.StringMapOutput)
 }
 
 // Whether the trigger is published. When `false`, other workflows cannot execute this workflow through this trigger.
@@ -43518,6 +43740,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeSelfServeTriggerUserInputsUserPropertiesStringPropsSortPtrInput)(nil)).Elem(), WorkflowNodeSelfServeTriggerUserInputsUserPropertiesStringPropsSortArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeSelfServeTriggerUserInputsValidationInput)(nil)).Elem(), WorkflowNodeSelfServeTriggerUserInputsValidationArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeSelfServeTriggerUserInputsValidationArrayInput)(nil)).Elem(), WorkflowNodeSelfServeTriggerUserInputsValidationArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeSummaryInput)(nil)).Elem(), WorkflowNodeSummaryArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeSummaryPtrInput)(nil)).Elem(), WorkflowNodeSummaryArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeUpsertEntityInput)(nil)).Elem(), WorkflowNodeUpsertEntityArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeUpsertEntityPtrInput)(nil)).Elem(), WorkflowNodeUpsertEntityArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeUpsertEntityMappingInput)(nil)).Elem(), WorkflowNodeUpsertEntityMappingArgs{})
@@ -44020,6 +44244,8 @@ func init() {
 	pulumi.RegisterOutputType(WorkflowNodeSelfServeTriggerUserInputsUserPropertiesStringPropsSortPtrOutput{})
 	pulumi.RegisterOutputType(WorkflowNodeSelfServeTriggerUserInputsValidationOutput{})
 	pulumi.RegisterOutputType(WorkflowNodeSelfServeTriggerUserInputsValidationArrayOutput{})
+	pulumi.RegisterOutputType(WorkflowNodeSummaryOutput{})
+	pulumi.RegisterOutputType(WorkflowNodeSummaryPtrOutput{})
 	pulumi.RegisterOutputType(WorkflowNodeUpsertEntityOutput{})
 	pulumi.RegisterOutputType(WorkflowNodeUpsertEntityPtrOutput{})
 	pulumi.RegisterOutputType(WorkflowNodeUpsertEntityMappingOutput{})
