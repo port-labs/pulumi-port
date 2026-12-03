@@ -24,7 +24,7 @@ on:
         required: false
         type: string
     secrets:
-      PORT_MACHINE_USER_GITHUB_TOKEN:
+      RELEASER_GITHUB_TOKEN:
         required: true
 
 permissions:
@@ -68,7 +68,7 @@ jobs:
     with:
       version: ${{ inputs.version }}
     secrets:
-      PORT_MACHINE_USER_GITHUB_TOKEN: ${{ secrets.PORT_MACHINE_USER_GITHUB_TOKEN }}
+      RELEASER_GITHUB_TOKEN: ${{ secrets.RELEASER_GITHUB_TOKEN }}
     permissions:
       contents: write
 
@@ -78,14 +78,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      GH_TOKEN: ${{ secrets.PORT_MACHINE_USER_GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.RELEASER_GITHUB_TOKEN }}
       GH_REPO: port-labs/pulumi-port
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           repository: port-labs/pulumi-port
-          token: ${{ secrets.PORT_MACHINE_USER_GITHUB_TOKEN }}
+          token: ${{ secrets.RELEASER_GITHUB_TOKEN }}
           fetch-depth: 0
           ref: main
 
