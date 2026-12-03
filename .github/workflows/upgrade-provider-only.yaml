@@ -9,15 +9,11 @@ on:
         required: false
         type: string
         default: ""
-    secrets:
-      PORT_MACHINE_USER_GITHUB_TOKEN:
-        required: true
 
 permissions:
   contents: write
 
 env:
-  GH_TOKEN: ${{ secrets.PORT_MACHINE_USER_GITHUB_TOKEN }}
   PULUMI_PROVIDER_REPO: port-labs/pulumi-port
 
 jobs:
@@ -25,18 +21,26 @@ jobs:
     name: upgrade-provider
     runs-on: ubuntu-latest
     steps:
+      - name: Generate a token
+        id: generate-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.TERRAFORM_RELEASER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TERRAFORM_RELEASER_APP_PEM }}
+          owner: port-labs
+          repositories: pulumi-port
       - name: Checkout pulumi-port
         uses: actions/checkout@v4
         with:
           repository: port-labs/pulumi-port
-          token: ${{ secrets.PORT_MACHINE_USER_GITHUB_TOKEN }}
+          token: ${{ steps.generate-token.outputs.token }}
           fetch-depth: 0
           ref: main
 
       - name: Setup mise
         uses: jdx/mise-action@v3
         with:
-          github_token: ${{ secrets.PORT_MACHINE_USER_GITHUB_TOKEN }}
+          github_token: ${{ steps.generate-token.outputs.token }}
           cache_key: "mise-{{platform}}-{{file_hash}}"
           cache_save: false
 
