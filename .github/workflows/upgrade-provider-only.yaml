@@ -74,6 +74,7 @@ jobs:
       - name: Run upgrade-provider
         env:
           RAW_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
         run: |
           set -euo pipefail
           extra=()
