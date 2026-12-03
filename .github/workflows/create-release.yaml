@@ -23,9 +23,6 @@ on:
         description: Port run ID (optional, set by the SSA)
         required: false
         type: string
-    secrets:
-      RELEASER_GITHUB_TOKEN:
-        required: true
 
 permissions:
   contents: write
@@ -67,8 +64,6 @@ jobs:
     uses: ./.github/workflows/upgrade-provider-only.yaml
     with:
       version: ${{ inputs.version }}
-    secrets:
-      RELEASER_GITHUB_TOKEN: ${{ secrets.RELEASER_GITHUB_TOKEN }}
     permissions:
       contents: write
 
@@ -78,14 +73,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      GH_TOKEN: ${{ secrets.RELEASER_GITHUB_TOKEN }}
       GH_REPO: port-labs/pulumi-port
     steps:
+      - name: Generate a token
+        id: generate-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.TERRAFORM_RELEASER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TERRAFORM_RELEASER_APP_PEM }}
       - name: Checkout
         uses: actions/checkout@v4
         with:
           repository: port-labs/pulumi-port
-          token: ${{ secrets.RELEASER_GITHUB_TOKEN }}
+          token: ${{ steps.generate-token.outputs.token }}
           fetch-depth: 0
           ref: main
 
