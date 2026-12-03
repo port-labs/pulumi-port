@@ -107,6 +107,7 @@ jobs:
       - name: Fail if tag already exists
         env:
           VERSION: ${{ steps.normalize.outputs.version }}
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
         run: |
           set -euo pipefail
           if gh api "repos/${GH_REPO}/git/refs/tags/${VERSION}" --silent >/dev/null 2>&1; then
@@ -117,6 +118,7 @@ jobs:
       - name: Create GitHub release
         env:
           VERSION: ${{ steps.normalize.outputs.version }}
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
         run: |
           set -euo pipefail
           gh release create "$VERSION" \
