@@ -24,6 +24,7 @@ class PageArgs:
                  after: Optional[pulumi.Input[str]] = None,
                  blueprint: Optional[pulumi.Input[str]] = None,
                  description: Optional[pulumi.Input[str]] = None,
+                 display_page_date_filter: Optional[pulumi.Input[bool]] = None,
                  icon: Optional[pulumi.Input[str]] = None,
                  locked: Optional[pulumi.Input[bool]] = None,
                  page_date_filter: Optional[pulumi.Input[str]] = None,
@@ -39,6 +40,7 @@ class PageArgs:
         :param pulumi.Input[str] after: The identifier of the page/folder after which the page should be placed
         :param pulumi.Input[str] blueprint: The blueprint for which the page is created, relevant for pages of type "blueprint-entities" and "entity"
         :param pulumi.Input[str] description: The page description
+        :param pulumi.Input[bool] display_page_date_filter: Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
         :param pulumi.Input[str] icon: The icon of the page
         :param pulumi.Input[bool] locked: Whether the page is locked, if true, viewers will not be able to edit the page widgets and filters
         :param pulumi.Input[str] page_date_filter: The date range filter of the page, as a JSON object with a 'range' object. The 'range' has a 'type' that is one of
@@ -65,6 +67,8 @@ class PageArgs:
             pulumi.set(__self__, "blueprint", blueprint)
         if description is not None:
             pulumi.set(__self__, "description", description)
+        if display_page_date_filter is not None:
+            pulumi.set(__self__, "display_page_date_filter", display_page_date_filter)
         if icon is not None:
             pulumi.set(__self__, "icon", icon)
         if locked is not None:
@@ -141,6 +145,18 @@ class PageArgs:
     @description.setter
     def description(self, value: Optional[pulumi.Input[str]]):
         pulumi.set(self, "description", value)
+
+    @property
+    @pulumi.getter(name="displayPageDateFilter")
+    def display_page_date_filter(self) -> Optional[pulumi.Input[bool]]:
+        """
+        Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
+        """
+        return pulumi.get(self, "display_page_date_filter")
+
+    @display_page_date_filter.setter
+    def display_page_date_filter(self, value: Optional[pulumi.Input[bool]]):
+        pulumi.set(self, "display_page_date_filter", value)
 
     @property
     @pulumi.getter
@@ -256,6 +272,7 @@ class _PageState:
                  created_at: Optional[pulumi.Input[str]] = None,
                  created_by: Optional[pulumi.Input[str]] = None,
                  description: Optional[pulumi.Input[str]] = None,
+                 display_page_date_filter: Optional[pulumi.Input[bool]] = None,
                  icon: Optional[pulumi.Input[str]] = None,
                  identifier: Optional[pulumi.Input[str]] = None,
                  locked: Optional[pulumi.Input[bool]] = None,
@@ -275,6 +292,7 @@ class _PageState:
         :param pulumi.Input[str] created_at: The creation date of the page
         :param pulumi.Input[str] created_by: The creator of the page
         :param pulumi.Input[str] description: The page description
+        :param pulumi.Input[bool] display_page_date_filter: Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
         :param pulumi.Input[str] icon: The icon of the page
         :param pulumi.Input[str] identifier: The Identifier of the page
         :param pulumi.Input[bool] locked: Whether the page is locked, if true, viewers will not be able to edit the page widgets and filters
@@ -307,6 +325,8 @@ class _PageState:
             pulumi.set(__self__, "created_by", created_by)
         if description is not None:
             pulumi.set(__self__, "description", description)
+        if display_page_date_filter is not None:
+            pulumi.set(__self__, "display_page_date_filter", display_page_date_filter)
         if icon is not None:
             pulumi.set(__self__, "icon", icon)
         if identifier is not None:
@@ -391,6 +411,18 @@ class _PageState:
     @description.setter
     def description(self, value: Optional[pulumi.Input[str]]):
         pulumi.set(self, "description", value)
+
+    @property
+    @pulumi.getter(name="displayPageDateFilter")
+    def display_page_date_filter(self) -> Optional[pulumi.Input[bool]]:
+        """
+        Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
+        """
+        return pulumi.get(self, "display_page_date_filter")
+
+    @display_page_date_filter.setter
+    def display_page_date_filter(self, value: Optional[pulumi.Input[bool]]):
+        pulumi.set(self, "display_page_date_filter", value)
 
     @property
     @pulumi.getter
@@ -554,6 +586,7 @@ class Page(pulumi.CustomResource):
                  after: Optional[pulumi.Input[str]] = None,
                  blueprint: Optional[pulumi.Input[str]] = None,
                  description: Optional[pulumi.Input[str]] = None,
+                 display_page_date_filter: Optional[pulumi.Input[bool]] = None,
                  icon: Optional[pulumi.Input[str]] = None,
                  identifier: Optional[pulumi.Input[str]] = None,
                  locked: Optional[pulumi.Input[bool]] = None,
@@ -572,6 +605,7 @@ class Page(pulumi.CustomResource):
         :param pulumi.Input[str] after: The identifier of the page/folder after which the page should be placed
         :param pulumi.Input[str] blueprint: The blueprint for which the page is created, relevant for pages of type "blueprint-entities" and "entity"
         :param pulumi.Input[str] description: The page description
+        :param pulumi.Input[bool] display_page_date_filter: Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
         :param pulumi.Input[str] icon: The icon of the page
         :param pulumi.Input[str] identifier: The Identifier of the page
         :param pulumi.Input[bool] locked: Whether the page is locked, if true, viewers will not be able to edit the page widgets and filters
@@ -618,6 +652,7 @@ class Page(pulumi.CustomResource):
                  after: Optional[pulumi.Input[str]] = None,
                  blueprint: Optional[pulumi.Input[str]] = None,
                  description: Optional[pulumi.Input[str]] = None,
+                 display_page_date_filter: Optional[pulumi.Input[bool]] = None,
                  icon: Optional[pulumi.Input[str]] = None,
                  identifier: Optional[pulumi.Input[str]] = None,
                  locked: Optional[pulumi.Input[bool]] = None,
@@ -640,6 +675,7 @@ class Page(pulumi.CustomResource):
             __props__.__dict__["after"] = after
             __props__.__dict__["blueprint"] = blueprint
             __props__.__dict__["description"] = description
+            __props__.__dict__["display_page_date_filter"] = display_page_date_filter
             __props__.__dict__["icon"] = icon
             if identifier is None and not opts.urn:
                 raise TypeError("Missing required property 'identifier'")
@@ -673,6 +709,7 @@ class Page(pulumi.CustomResource):
             created_at: Optional[pulumi.Input[str]] = None,
             created_by: Optional[pulumi.Input[str]] = None,
             description: Optional[pulumi.Input[str]] = None,
+            display_page_date_filter: Optional[pulumi.Input[bool]] = None,
             icon: Optional[pulumi.Input[str]] = None,
             identifier: Optional[pulumi.Input[str]] = None,
             locked: Optional[pulumi.Input[bool]] = None,
@@ -697,6 +734,7 @@ class Page(pulumi.CustomResource):
         :param pulumi.Input[str] created_at: The creation date of the page
         :param pulumi.Input[str] created_by: The creator of the page
         :param pulumi.Input[str] description: The page description
+        :param pulumi.Input[bool] display_page_date_filter: Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
         :param pulumi.Input[str] icon: The icon of the page
         :param pulumi.Input[str] identifier: The Identifier of the page
         :param pulumi.Input[bool] locked: Whether the page is locked, if true, viewers will not be able to edit the page widgets and filters
@@ -728,6 +766,7 @@ class Page(pulumi.CustomResource):
         __props__.__dict__["created_at"] = created_at
         __props__.__dict__["created_by"] = created_by
         __props__.__dict__["description"] = description
+        __props__.__dict__["display_page_date_filter"] = display_page_date_filter
         __props__.__dict__["icon"] = icon
         __props__.__dict__["identifier"] = identifier
         __props__.__dict__["locked"] = locked
@@ -781,6 +820,14 @@ class Page(pulumi.CustomResource):
         The page description
         """
         return pulumi.get(self, "description")
+
+    @property
+    @pulumi.getter(name="displayPageDateFilter")
+    def display_page_date_filter(self) -> pulumi.Output[Optional[bool]]:
+        """
+        Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
+        """
+        return pulumi.get(self, "display_page_date_filter")
 
     @property
     @pulumi.getter

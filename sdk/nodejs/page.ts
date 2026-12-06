@@ -53,6 +53,10 @@ export class Page extends pulumi.CustomResource {
      */
     public readonly description!: pulumi.Output<string | undefined>;
     /**
+     * Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
+     */
+    public readonly displayPageDateFilter!: pulumi.Output<boolean | undefined>;
+    /**
      * The icon of the page
      */
     public readonly icon!: pulumi.Output<string | undefined>;
@@ -128,6 +132,7 @@ export class Page extends pulumi.CustomResource {
             resourceInputs["createdAt"] = state ? state.createdAt : undefined;
             resourceInputs["createdBy"] = state ? state.createdBy : undefined;
             resourceInputs["description"] = state ? state.description : undefined;
+            resourceInputs["displayPageDateFilter"] = state ? state.displayPageDateFilter : undefined;
             resourceInputs["icon"] = state ? state.icon : undefined;
             resourceInputs["identifier"] = state ? state.identifier : undefined;
             resourceInputs["locked"] = state ? state.locked : undefined;
@@ -151,6 +156,7 @@ export class Page extends pulumi.CustomResource {
             resourceInputs["after"] = args ? args.after : undefined;
             resourceInputs["blueprint"] = args ? args.blueprint : undefined;
             resourceInputs["description"] = args ? args.description : undefined;
+            resourceInputs["displayPageDateFilter"] = args ? args.displayPageDateFilter : undefined;
             resourceInputs["icon"] = args ? args.icon : undefined;
             resourceInputs["identifier"] = args ? args.identifier : undefined;
             resourceInputs["locked"] = args ? args.locked : undefined;
@@ -195,6 +201,10 @@ export interface PageState {
      * The page description
      */
     description?: pulumi.Input<string>;
+    /**
+     * Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
+     */
+    displayPageDateFilter?: pulumi.Input<boolean>;
     /**
      * The icon of the page
      */
@@ -270,6 +280,10 @@ export interface PageArgs {
      * The page description
      */
     description?: pulumi.Input<string>;
+    /**
+     * Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
+     */
+    displayPageDateFilter?: pulumi.Input<boolean>;
     /**
      * The icon of the page
      */

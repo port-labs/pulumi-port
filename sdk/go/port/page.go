@@ -25,6 +25,8 @@ type Page struct {
 	CreatedBy pulumi.StringOutput `pulumi:"createdBy"`
 	// The page description
 	Description pulumi.StringPtrOutput `pulumi:"description"`
+	// Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
+	DisplayPageDateFilter pulumi.BoolPtrOutput `pulumi:"displayPageDateFilter"`
 	// The icon of the page
 	Icon pulumi.StringPtrOutput `pulumi:"icon"`
 	// The Identifier of the page
@@ -106,6 +108,8 @@ type pageState struct {
 	CreatedBy *string `pulumi:"createdBy"`
 	// The page description
 	Description *string `pulumi:"description"`
+	// Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
+	DisplayPageDateFilter *bool `pulumi:"displayPageDateFilter"`
 	// The icon of the page
 	Icon *string `pulumi:"icon"`
 	// The Identifier of the page
@@ -152,6 +156,8 @@ type PageState struct {
 	CreatedBy pulumi.StringPtrInput
 	// The page description
 	Description pulumi.StringPtrInput
+	// Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
+	DisplayPageDateFilter pulumi.BoolPtrInput
 	// The icon of the page
 	Icon pulumi.StringPtrInput
 	// The Identifier of the page
@@ -198,6 +204,8 @@ type pageArgs struct {
 	Blueprint *string `pulumi:"blueprint"`
 	// The page description
 	Description *string `pulumi:"description"`
+	// Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
+	DisplayPageDateFilter *bool `pulumi:"displayPageDateFilter"`
 	// The icon of the page
 	Icon *string `pulumi:"icon"`
 	// The Identifier of the page
@@ -237,6 +245,8 @@ type PageArgs struct {
 	Blueprint pulumi.StringPtrInput
 	// The page description
 	Description pulumi.StringPtrInput
+	// Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
+	DisplayPageDateFilter pulumi.BoolPtrInput
 	// The icon of the page
 	Icon pulumi.StringPtrInput
 	// The Identifier of the page
@@ -378,6 +388,11 @@ func (o PageOutput) CreatedBy() pulumi.StringOutput {
 // The page description
 func (o PageOutput) Description() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *Page) pulumi.StringPtrOutput { return v.Description }).(pulumi.StringPtrOutput)
+}
+
+// Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.
+func (o PageOutput) DisplayPageDateFilter() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *Page) pulumi.BoolPtrOutput { return v.DisplayPageDateFilter }).(pulumi.BoolPtrOutput)
 }
 
 // The icon of the page
