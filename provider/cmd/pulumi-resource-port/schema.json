@@ -9488,6 +9488,10 @@
                     "type": "string",
                     "description": "The page description\n"
                 },
+                "displayPageDateFilter": {
+                    "type": "boolean",
+                    "description": "Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.\n"
+                },
                 "icon": {
                     "type": "string",
                     "description": "The icon of the page\n"
@@ -9567,6 +9571,10 @@
                     "type": "string",
                     "description": "The page description\n"
                 },
+                "displayPageDateFilter": {
+                    "type": "boolean",
+                    "description": "Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.\n"
+                },
                 "icon": {
                     "type": "string",
                     "description": "The icon of the page\n"
@@ -9643,6 +9651,10 @@
                     "description": {
                         "type": "string",
                         "description": "The page description\n"
+                    },
+                    "displayPageDateFilter": {
+                        "type": "boolean",
+                        "description": "Whether the page date filter control is shown to viewers. When omitted, Port defaults to showing the date filter.\n"
                     },
                     "icon": {
                         "type": "string",
