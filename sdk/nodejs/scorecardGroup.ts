@@ -40,6 +40,14 @@ export class ScorecardGroup extends pulumi.CustomResource {
      */
     public readonly blueprints!: pulumi.Output<string[] | undefined>;
     /**
+     * The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+     * provider calls the [create a scorecard group from an existing
+     * scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+     * regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+     * must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
+     */
+    public readonly convertFromScorecard!: pulumi.Output<string | undefined>;
+    /**
      * The creation date of the scorecard group.
      */
     public /*out*/ readonly createdAt!: pulumi.Output<string>;
@@ -116,6 +124,7 @@ export class ScorecardGroup extends pulumi.CustomResource {
         if (opts.id) {
             const state = argsOrState as ScorecardGroupState | undefined;
             resourceInputs["blueprints"] = state ? state.blueprints : undefined;
+            resourceInputs["convertFromScorecard"] = state ? state.convertFromScorecard : undefined;
             resourceInputs["createdAt"] = state ? state.createdAt : undefined;
             resourceInputs["createdBy"] = state ? state.createdBy : undefined;
             resourceInputs["filters"] = state ? state.filters : undefined;
@@ -139,6 +148,7 @@ export class ScorecardGroup extends pulumi.CustomResource {
                 throw new Error("Missing required property 'title'");
             }
             resourceInputs["blueprints"] = args ? args.blueprints : undefined;
+            resourceInputs["convertFromScorecard"] = args ? args.convertFromScorecard : undefined;
             resourceInputs["filters"] = args ? args.filters : undefined;
             resourceInputs["groupProperties"] = args ? args.groupProperties : undefined;
             resourceInputs["groupRelations"] = args ? args.groupRelations : undefined;
@@ -168,6 +178,14 @@ export interface ScorecardGroupState {
      * `scorecards`.
      */
     blueprints?: pulumi.Input<pulumi.Input<string>[]>;
+    /**
+     * The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+     * provider calls the [create a scorecard group from an existing
+     * scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+     * regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+     * must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
+     */
+    convertFromScorecard?: pulumi.Input<string>;
     /**
      * The creation date of the scorecard group.
      */
@@ -241,6 +259,14 @@ export interface ScorecardGroupArgs {
      * `scorecards`.
      */
     blueprints?: pulumi.Input<pulumi.Input<string>[]>;
+    /**
+     * The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+     * provider calls the [create a scorecard group from an existing
+     * scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+     * regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+     * must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
+     */
+    convertFromScorecard?: pulumi.Input<string>;
     /**
      * Optional filters per blueprint in shared-rules mode, keyed by blueprint identifier. Conflicts with `scorecards`.
      */

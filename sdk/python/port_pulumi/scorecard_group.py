@@ -24,6 +24,7 @@ class ScorecardGroupArgs:
                  identifier: pulumi.Input[str],
                  title: pulumi.Input[str],
                  blueprints: Optional[pulumi.Input[Sequence[pulumi.Input[str]]]] = None,
+                 convert_from_scorecard: Optional[pulumi.Input[str]] = None,
                  filters: Optional[pulumi.Input[Mapping[str, pulumi.Input['ScorecardGroupFiltersArgs']]]] = None,
                  group_properties: Optional[pulumi.Input[str]] = None,
                  group_relations: Optional[pulumi.Input[str]] = None,
@@ -38,6 +39,11 @@ class ScorecardGroupArgs:
         :param pulumi.Input[str] title: The title of the scorecard group (applied to all member scorecards).
         :param pulumi.Input[Sequence[pulumi.Input[str]]] blueprints: Blueprint identifiers that share the same rules (and optional filters). Use this for shared-rules mode. Conflicts with
                `scorecards`.
+        :param pulumi.Input[str] convert_from_scorecard: The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+               provider calls the [create a scorecard group from an existing
+               scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+               regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+               must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
         :param pulumi.Input[Mapping[str, pulumi.Input['ScorecardGroupFiltersArgs']]] filters: Optional filters per blueprint in shared-rules mode, keyed by blueprint identifier. Conflicts with `scorecards`.
         :param pulumi.Input[str] group_properties: Additional `_scorecard_group` blueprint properties applied to the scorecard group entity, as a JSON encoded string.
                Property keys must match custom properties you added to the `_scorecard_group` blueprint.
@@ -57,6 +63,8 @@ class ScorecardGroupArgs:
         pulumi.set(__self__, "title", title)
         if blueprints is not None:
             pulumi.set(__self__, "blueprints", blueprints)
+        if convert_from_scorecard is not None:
+            pulumi.set(__self__, "convert_from_scorecard", convert_from_scorecard)
         if filters is not None:
             pulumi.set(__self__, "filters", filters)
         if group_properties is not None:
@@ -110,6 +118,22 @@ class ScorecardGroupArgs:
     @blueprints.setter
     def blueprints(self, value: Optional[pulumi.Input[Sequence[pulumi.Input[str]]]]):
         pulumi.set(self, "blueprints", value)
+
+    @property
+    @pulumi.getter(name="convertFromScorecard")
+    def convert_from_scorecard(self) -> Optional[pulumi.Input[str]]:
+        """
+        The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+        provider calls the [create a scorecard group from an existing
+        scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+        regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+        must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
+        """
+        return pulumi.get(self, "convert_from_scorecard")
+
+    @convert_from_scorecard.setter
+    def convert_from_scorecard(self, value: Optional[pulumi.Input[str]]):
+        pulumi.set(self, "convert_from_scorecard", value)
 
     @property
     @pulumi.getter
@@ -218,6 +242,7 @@ class ScorecardGroupArgs:
 class _ScorecardGroupState:
     def __init__(__self__, *,
                  blueprints: Optional[pulumi.Input[Sequence[pulumi.Input[str]]]] = None,
+                 convert_from_scorecard: Optional[pulumi.Input[str]] = None,
                  created_at: Optional[pulumi.Input[str]] = None,
                  created_by: Optional[pulumi.Input[str]] = None,
                  filters: Optional[pulumi.Input[Mapping[str, pulumi.Input['ScorecardGroupFiltersArgs']]]] = None,
@@ -236,6 +261,11 @@ class _ScorecardGroupState:
         Input properties used for looking up and filtering ScorecardGroup resources.
         :param pulumi.Input[Sequence[pulumi.Input[str]]] blueprints: Blueprint identifiers that share the same rules (and optional filters). Use this for shared-rules mode. Conflicts with
                `scorecards`.
+        :param pulumi.Input[str] convert_from_scorecard: The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+               provider calls the [create a scorecard group from an existing
+               scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+               regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+               must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
         :param pulumi.Input[str] created_at: The creation date of the scorecard group.
         :param pulumi.Input[str] created_by: The creator of the scorecard group.
         :param pulumi.Input[Mapping[str, pulumi.Input['ScorecardGroupFiltersArgs']]] filters: Optional filters per blueprint in shared-rules mode, keyed by blueprint identifier. Conflicts with `scorecards`.
@@ -259,6 +289,8 @@ class _ScorecardGroupState:
         """
         if blueprints is not None:
             pulumi.set(__self__, "blueprints", blueprints)
+        if convert_from_scorecard is not None:
+            pulumi.set(__self__, "convert_from_scorecard", convert_from_scorecard)
         if created_at is not None:
             pulumi.set(__self__, "created_at", created_at)
         if created_by is not None:
@@ -300,6 +332,22 @@ class _ScorecardGroupState:
     @blueprints.setter
     def blueprints(self, value: Optional[pulumi.Input[Sequence[pulumi.Input[str]]]]):
         pulumi.set(self, "blueprints", value)
+
+    @property
+    @pulumi.getter(name="convertFromScorecard")
+    def convert_from_scorecard(self) -> Optional[pulumi.Input[str]]:
+        """
+        The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+        provider calls the [create a scorecard group from an existing
+        scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+        regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+        must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
+        """
+        return pulumi.get(self, "convert_from_scorecard")
+
+    @convert_from_scorecard.setter
+    def convert_from_scorecard(self, value: Optional[pulumi.Input[str]]):
+        pulumi.set(self, "convert_from_scorecard", value)
 
     @property
     @pulumi.getter(name="createdAt")
@@ -482,6 +530,7 @@ class ScorecardGroup(pulumi.CustomResource):
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
                  blueprints: Optional[pulumi.Input[Sequence[pulumi.Input[str]]]] = None,
+                 convert_from_scorecard: Optional[pulumi.Input[str]] = None,
                  filters: Optional[pulumi.Input[Mapping[str, pulumi.Input[Union['ScorecardGroupFiltersArgs', 'ScorecardGroupFiltersArgsDict']]]]] = None,
                  group_properties: Optional[pulumi.Input[str]] = None,
                  group_relations: Optional[pulumi.Input[str]] = None,
@@ -499,6 +548,11 @@ class ScorecardGroup(pulumi.CustomResource):
         :param pulumi.ResourceOptions opts: Options for the resource.
         :param pulumi.Input[Sequence[pulumi.Input[str]]] blueprints: Blueprint identifiers that share the same rules (and optional filters). Use this for shared-rules mode. Conflicts with
                `scorecards`.
+        :param pulumi.Input[str] convert_from_scorecard: The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+               provider calls the [create a scorecard group from an existing
+               scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+               regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+               must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
         :param pulumi.Input[Mapping[str, pulumi.Input[Union['ScorecardGroupFiltersArgs', 'ScorecardGroupFiltersArgsDict']]]] filters: Optional filters per blueprint in shared-rules mode, keyed by blueprint identifier. Conflicts with `scorecards`.
         :param pulumi.Input[str] group_properties: Additional `_scorecard_group` blueprint properties applied to the scorecard group entity, as a JSON encoded string.
                Property keys must match custom properties you added to the `_scorecard_group` blueprint.
@@ -540,6 +594,7 @@ class ScorecardGroup(pulumi.CustomResource):
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
                  blueprints: Optional[pulumi.Input[Sequence[pulumi.Input[str]]]] = None,
+                 convert_from_scorecard: Optional[pulumi.Input[str]] = None,
                  filters: Optional[pulumi.Input[Mapping[str, pulumi.Input[Union['ScorecardGroupFiltersArgs', 'ScorecardGroupFiltersArgsDict']]]]] = None,
                  group_properties: Optional[pulumi.Input[str]] = None,
                  group_relations: Optional[pulumi.Input[str]] = None,
@@ -560,6 +615,7 @@ class ScorecardGroup(pulumi.CustomResource):
             __props__ = ScorecardGroupArgs.__new__(ScorecardGroupArgs)
 
             __props__.__dict__["blueprints"] = blueprints
+            __props__.__dict__["convert_from_scorecard"] = convert_from_scorecard
             __props__.__dict__["filters"] = filters
             __props__.__dict__["group_properties"] = group_properties
             __props__.__dict__["group_relations"] = group_relations
@@ -589,6 +645,7 @@ class ScorecardGroup(pulumi.CustomResource):
             id: pulumi.Input[str],
             opts: Optional[pulumi.ResourceOptions] = None,
             blueprints: Optional[pulumi.Input[Sequence[pulumi.Input[str]]]] = None,
+            convert_from_scorecard: Optional[pulumi.Input[str]] = None,
             created_at: Optional[pulumi.Input[str]] = None,
             created_by: Optional[pulumi.Input[str]] = None,
             filters: Optional[pulumi.Input[Mapping[str, pulumi.Input[Union['ScorecardGroupFiltersArgs', 'ScorecardGroupFiltersArgsDict']]]]] = None,
@@ -612,6 +669,11 @@ class ScorecardGroup(pulumi.CustomResource):
         :param pulumi.ResourceOptions opts: Options for the resource.
         :param pulumi.Input[Sequence[pulumi.Input[str]]] blueprints: Blueprint identifiers that share the same rules (and optional filters). Use this for shared-rules mode. Conflicts with
                `scorecards`.
+        :param pulumi.Input[str] convert_from_scorecard: The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+               provider calls the [create a scorecard group from an existing
+               scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+               regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+               must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
         :param pulumi.Input[str] created_at: The creation date of the scorecard group.
         :param pulumi.Input[str] created_by: The creator of the scorecard group.
         :param pulumi.Input[Mapping[str, pulumi.Input[Union['ScorecardGroupFiltersArgs', 'ScorecardGroupFiltersArgsDict']]]] filters: Optional filters per blueprint in shared-rules mode, keyed by blueprint identifier. Conflicts with `scorecards`.
@@ -638,6 +700,7 @@ class ScorecardGroup(pulumi.CustomResource):
         __props__ = _ScorecardGroupState.__new__(_ScorecardGroupState)
 
         __props__.__dict__["blueprints"] = blueprints
+        __props__.__dict__["convert_from_scorecard"] = convert_from_scorecard
         __props__.__dict__["created_at"] = created_at
         __props__.__dict__["created_by"] = created_by
         __props__.__dict__["filters"] = filters
@@ -662,6 +725,18 @@ class ScorecardGroup(pulumi.CustomResource):
         `scorecards`.
         """
         return pulumi.get(self, "blueprints")
+
+    @property
+    @pulumi.getter(name="convertFromScorecard")
+    def convert_from_scorecard(self) -> pulumi.Output[Optional[str]]:
+        """
+        The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+        provider calls the [create a scorecard group from an existing
+        scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+        regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+        must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
+        """
+        return pulumi.get(self, "convert_from_scorecard")
 
     @property
     @pulumi.getter(name="createdAt")

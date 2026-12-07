@@ -18,6 +18,12 @@ type ScorecardGroup struct {
 	// Blueprint identifiers that share the same rules (and optional filters). Use this for shared-rules mode. Conflicts with
 	// `scorecards`.
 	Blueprints pulumi.StringArrayOutput `pulumi:"blueprints"`
+	// The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+	// provider calls the [create a scorecard group from an existing
+	// scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+	// regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+	// must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
+	ConvertFromScorecard pulumi.StringPtrOutput `pulumi:"convertFromScorecard"`
 	// The creation date of the scorecard group.
 	CreatedAt pulumi.StringOutput `pulumi:"createdAt"`
 	// The creator of the scorecard group.
@@ -93,6 +99,12 @@ type scorecardGroupState struct {
 	// Blueprint identifiers that share the same rules (and optional filters). Use this for shared-rules mode. Conflicts with
 	// `scorecards`.
 	Blueprints []string `pulumi:"blueprints"`
+	// The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+	// provider calls the [create a scorecard group from an existing
+	// scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+	// regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+	// must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
+	ConvertFromScorecard *string `pulumi:"convertFromScorecard"`
 	// The creation date of the scorecard group.
 	CreatedAt *string `pulumi:"createdAt"`
 	// The creator of the scorecard group.
@@ -133,6 +145,12 @@ type ScorecardGroupState struct {
 	// Blueprint identifiers that share the same rules (and optional filters). Use this for shared-rules mode. Conflicts with
 	// `scorecards`.
 	Blueprints pulumi.StringArrayInput
+	// The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+	// provider calls the [create a scorecard group from an existing
+	// scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+	// regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+	// must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
+	ConvertFromScorecard pulumi.StringPtrInput
 	// The creation date of the scorecard group.
 	CreatedAt pulumi.StringPtrInput
 	// The creator of the scorecard group.
@@ -177,6 +195,12 @@ type scorecardGroupArgs struct {
 	// Blueprint identifiers that share the same rules (and optional filters). Use this for shared-rules mode. Conflicts with
 	// `scorecards`.
 	Blueprints []string `pulumi:"blueprints"`
+	// The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+	// provider calls the [create a scorecard group from an existing
+	// scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+	// regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+	// must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
+	ConvertFromScorecard *string `pulumi:"convertFromScorecard"`
 	// Optional filters per blueprint in shared-rules mode, keyed by blueprint identifier. Conflicts with `scorecards`.
 	Filters map[string]ScorecardGroupFilters `pulumi:"filters"`
 	// Additional `_scorecard_group` blueprint properties applied to the scorecard group entity, as a JSON encoded string.
@@ -210,6 +234,12 @@ type ScorecardGroupArgs struct {
 	// Blueprint identifiers that share the same rules (and optional filters). Use this for shared-rules mode. Conflicts with
 	// `scorecards`.
 	Blueprints pulumi.StringArrayInput
+	// The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+	// provider calls the [create a scorecard group from an existing
+	// scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+	// regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+	// must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
+	ConvertFromScorecard pulumi.StringPtrInput
 	// Optional filters per blueprint in shared-rules mode, keyed by blueprint identifier. Conflicts with `scorecards`.
 	Filters ScorecardGroupFiltersMapInput
 	// Additional `_scorecard_group` blueprint properties applied to the scorecard group entity, as a JSON encoded string.
@@ -329,6 +359,15 @@ func (o ScorecardGroupOutput) ToScorecardGroupOutputWithContext(ctx context.Cont
 // `scorecards`.
 func (o ScorecardGroupOutput) Blueprints() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *ScorecardGroup) pulumi.StringArrayOutput { return v.Blueprints }).(pulumi.StringArrayOutput)
+}
+
+// The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the
+// provider calls the [create a scorecard group from an existing
+// scorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the
+// regular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard
+// must be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.
+func (o ScorecardGroupOutput) ConvertFromScorecard() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ScorecardGroup) pulumi.StringPtrOutput { return v.ConvertFromScorecard }).(pulumi.StringPtrOutput)
 }
 
 // The creation date of the scorecard group.
