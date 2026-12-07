@@ -9941,6 +9941,10 @@
                     },
                     "description": "Blueprint identifiers that share the same rules (and optional filters). Use this for shared-rules mode. Conflicts with\n`scorecards`.\n"
                 },
+                "convertFromScorecard": {
+                    "type": "string",
+                    "description": "The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the\nprovider calls the [create a scorecard group from an existing\nscorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the\nregular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard\nmust be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.\n"
+                },
                 "createdAt": {
                     "type": "string",
                     "description": "The creation date of the scorecard group.\n"
@@ -10026,6 +10030,10 @@
                     },
                     "description": "Blueprint identifiers that share the same rules (and optional filters). Use this for shared-rules mode. Conflicts with\n`scorecards`.\n"
                 },
+                "convertFromScorecard": {
+                    "type": "string",
+                    "description": "The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the\nprovider calls the [create a scorecard group from an existing\nscorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the\nregular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard\nmust be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.\n"
+                },
                 "filters": {
                     "type": "object",
                     "additionalProperties": {
@@ -10092,6 +10100,10 @@
                             "type": "string"
                         },
                         "description": "Blueprint identifiers that share the same rules (and optional filters). Use this for shared-rules mode. Conflicts with\n`scorecards`.\n"
+                    },
+                    "convertFromScorecard": {
+                        "type": "string",
+                        "description": "The identifier of an existing standalone scorecard to convert into this scorecard group. Only used on create: the\nprovider calls the [create a scorecard group from an existing\nscorecard](https://docs.port.io/api-reference/create-a-scorecard-group-from-an-existing-scorecard/) API instead of the\nregular create API. The source scorecard keeps its identifier and rule results. The blueprint of the source scorecard\nmust be in `blueprints` or be a key of `scorecards`. Changing or removing this value after create has no effect on Port.\n"
                     },
                     "createdAt": {
                         "type": "string",
