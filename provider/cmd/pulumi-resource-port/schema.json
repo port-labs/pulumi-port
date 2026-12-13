@@ -1826,7 +1826,7 @@
                 },
                 "method": {
                     "$ref": "#/types/port:index/AggregationPropertiesPropertiesMethod:AggregationPropertiesPropertiesMethod",
-                    "description": "The aggregation method to perform on the target blueprint, one of count_entities, average_entities, average_by_property, aggregate_by_property\n"
+                    "description": "The aggregation method to perform on the target blueprint, one of count_entities, average_entities, average_by_property, aggregate_by_property, count_distinct\n"
                 },
                 "pathFilters": {
                     "type": "array",
@@ -1867,6 +1867,10 @@
                 "averageEntities": {
                     "$ref": "#/types/port:index/AggregationPropertiesPropertiesMethodAverageEntities:AggregationPropertiesPropertiesMethodAverageEntities",
                     "description": "Function to average the entities of the target entities\n"
+                },
+                "countDistinct": {
+                    "$ref": "#/types/port:index/AggregationPropertiesPropertiesMethodCountDistinct:AggregationPropertiesPropertiesMethodCountDistinct",
+                    "description": "Function to count the distinct values of a property on the target entities. Supported property types: string, number, boolean, date\n"
                 },
                 "countEntities": {
                     "type": "boolean",
@@ -1934,6 +1938,18 @@
                     ]
                 }
             }
+        },
+        "port:index/AggregationPropertiesPropertiesMethodCountDistinct:AggregationPropertiesPropertiesMethodCountDistinct": {
+            "properties": {
+                "property": {
+                    "type": "string",
+                    "description": "The property of the target blueprint whose distinct values are counted\n"
+                }
+            },
+            "type": "object",
+            "required": [
+                "property"
+            ]
         },
         "port:index/AggregationPropertiesPropertiesPathFilter:AggregationPropertiesPropertiesPathFilter": {
             "properties": {
@@ -9202,7 +9218,8 @@
         "port:index/integration:Integration": {
             "properties": {
                 "config": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless\n`create_port_resources_origin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first\nwithout `config`, then add it on a subsequent apply to override default mappings.\n"
                 },
                 "createPortResourcesOrigin": {
                     "type": "string",
@@ -9260,7 +9277,8 @@
             ],
             "inputProperties": {
                 "config": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless\n`create_port_resources_origin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first\nwithout `config`, then add it on a subsequent apply to override default mappings.\n"
                 },
                 "createPortResourcesOrigin": {
                     "type": "string",
@@ -9309,7 +9327,8 @@
                 "description": "Input properties used for looking up and filtering Integration resources.\n",
                 "properties": {
                     "config": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless\n`create_port_resources_origin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first\nwithout `config`, then add it on a subsequent apply to override default mappings.\n"
                     },
                     "createPortResourcesOrigin": {
                         "type": "string",
