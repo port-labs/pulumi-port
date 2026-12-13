@@ -34,6 +34,11 @@ export class Integration extends pulumi.CustomResource {
         return obj['__pulumiType'] === Integration.__pulumiType;
     }
 
+    /**
+     * Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+     * `createPortResourcesOrigin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first without
+     * `config`, then add it on a subsequent apply to override default mappings.
+     */
     public readonly config!: pulumi.Output<string>;
     /**
      * Controls whether Port creates default blueprints and mappings when the integration is created. Use `Empty` to skip
@@ -127,6 +132,11 @@ export class Integration extends pulumi.CustomResource {
  * Input properties used for looking up and filtering Integration resources.
  */
 export interface IntegrationState {
+    /**
+     * Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+     * `createPortResourcesOrigin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first without
+     * `config`, then add it on a subsequent apply to override default mappings.
+     */
     config?: pulumi.Input<string>;
     /**
      * Controls whether Port creates default blueprints and mappings when the integration is created. Use `Empty` to skip
@@ -173,6 +183,11 @@ export interface IntegrationState {
  * The set of arguments for constructing a Integration resource.
  */
 export interface IntegrationArgs {
+    /**
+     * Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+     * `createPortResourcesOrigin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first without
+     * `config`, then add it on a subsequent apply to override default mappings.
+     */
     config?: pulumi.Input<string>;
     /**
      * Controls whether Port creates default blueprints and mappings when the integration is created. Use `Empty` to skip

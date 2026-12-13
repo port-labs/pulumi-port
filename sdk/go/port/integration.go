@@ -15,6 +15,9 @@ import (
 type Integration struct {
 	pulumi.CustomResourceState
 
+	// Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+	// `createPortResourcesOrigin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first without
+	// `config`, then add it on a subsequent apply to override default mappings.
 	Config pulumi.StringOutput `pulumi:"config"`
 	// Controls whether Port creates default blueprints and mappings when the integration is created. Use `Empty` to skip
 	// default resource creation. Use `Port` to create default resources via Port. If omitted, default resources are created.
@@ -76,6 +79,9 @@ func GetIntegration(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering Integration resources.
 type integrationState struct {
+	// Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+	// `createPortResourcesOrigin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first without
+	// `config`, then add it on a subsequent apply to override default mappings.
 	Config *string `pulumi:"config"`
 	// Controls whether Port creates default blueprints and mappings when the integration is created. Use `Empty` to skip
 	// default resource creation. Use `Port` to create default resources via Port. If omitted, default resources are created.
@@ -105,6 +111,9 @@ type integrationState struct {
 }
 
 type IntegrationState struct {
+	// Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+	// `createPortResourcesOrigin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first without
+	// `config`, then add it on a subsequent apply to override default mappings.
 	Config pulumi.StringPtrInput
 	// Controls whether Port creates default blueprints and mappings when the integration is created. Use `Empty` to skip
 	// default resource creation. Use `Port` to create default resources via Port. If omitted, default resources are created.
@@ -138,6 +147,9 @@ func (IntegrationState) ElementType() reflect.Type {
 }
 
 type integrationArgs struct {
+	// Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+	// `createPortResourcesOrigin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first without
+	// `config`, then add it on a subsequent apply to override default mappings.
 	Config *string `pulumi:"config"`
 	// Controls whether Port creates default blueprints and mappings when the integration is created. Use `Empty` to skip
 	// default resource creation. Use `Port` to create default resources via Port. If omitted, default resources are created.
@@ -165,6 +177,9 @@ type integrationArgs struct {
 
 // The set of arguments for constructing a Integration resource.
 type IntegrationArgs struct {
+	// Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+	// `createPortResourcesOrigin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first without
+	// `config`, then add it on a subsequent apply to override default mappings.
 	Config pulumi.StringPtrInput
 	// Controls whether Port creates default blueprints and mappings when the integration is created. Use `Empty` to skip
 	// default resource creation. Use `Port` to create default resources via Port. If omitted, default resources are created.
@@ -277,6 +292,9 @@ func (o IntegrationOutput) ToIntegrationOutputWithContext(ctx context.Context) I
 	return o
 }
 
+// Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+// `createPortResourcesOrigin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first without
+// `config`, then add it on a subsequent apply to override default mappings.
 func (o IntegrationOutput) Config() pulumi.StringOutput {
 	return o.ApplyT(func(v *Integration) pulumi.StringOutput { return v.Config }).(pulumi.StringOutput)
 }

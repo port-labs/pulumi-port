@@ -36,6 +36,9 @@ class IntegrationArgs:
         The set of arguments for constructing a Integration resource.
         :param pulumi.Input[str] installation_id: The installation ID of the integration. Must contain only lowercase letters, numbers, and dashes (pattern:
                `^[a-z0-9-]+$`). Cannot be changed after creation.
+        :param pulumi.Input[str] config: Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+               `create_port_resources_origin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first
+               without `config`, then add it on a subsequent apply to override default mappings.
         :param pulumi.Input[str] create_port_resources_origin: Controls whether Port creates default blueprints and mappings when the integration is created. Use `Empty` to skip
                default resource creation. Use `Port` to create default resources via Port. If omitted, default resources are created.
                Can only be set on creation.
@@ -85,6 +88,11 @@ class IntegrationArgs:
     @property
     @pulumi.getter
     def config(self) -> Optional[pulumi.Input[str]]:
+        """
+        Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+        `create_port_resources_origin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first
+        without `config`, then add it on a subsequent apply to override default mappings.
+        """
         return pulumi.get(self, "config")
 
     @config.setter
@@ -210,6 +218,9 @@ class _IntegrationState:
                  webhook_changelog_destination: Optional[pulumi.Input['IntegrationWebhookChangelogDestinationArgs']] = None):
         """
         Input properties used for looking up and filtering Integration resources.
+        :param pulumi.Input[str] config: Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+               `create_port_resources_origin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first
+               without `config`, then add it on a subsequent apply to override default mappings.
         :param pulumi.Input[str] create_port_resources_origin: Controls whether Port creates default blueprints and mappings when the integration is created. Use `Empty` to skip
                default resource creation. Use `Port` to create default resources via Port. If omitted, default resources are created.
                Can only be set on creation.
@@ -253,6 +264,11 @@ class _IntegrationState:
     @property
     @pulumi.getter
     def config(self) -> Optional[pulumi.Input[str]]:
+        """
+        Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+        `create_port_resources_origin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first
+        without `config`, then add it on a subsequent apply to override default mappings.
+        """
         return pulumi.get(self, "config")
 
     @config.setter
@@ -408,6 +424,9 @@ class Integration(pulumi.CustomResource):
         Create a Integration resource with the given unique name, props, and options.
         :param str resource_name: The name of the resource.
         :param pulumi.ResourceOptions opts: Options for the resource.
+        :param pulumi.Input[str] config: Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+               `create_port_resources_origin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first
+               without `config`, then add it on a subsequent apply to override default mappings.
         :param pulumi.Input[str] create_port_resources_origin: Controls whether Port creates default blueprints and mappings when the integration is created. Use `Empty` to skip
                default resource creation. Use `Port` to create default resources via Port. If omitted, default resources are created.
                Can only be set on creation.
@@ -507,6 +526,9 @@ class Integration(pulumi.CustomResource):
         :param str resource_name: The unique name of the resulting resource.
         :param pulumi.Input[str] id: The unique provider ID of the resource to lookup.
         :param pulumi.ResourceOptions opts: Options for the resource.
+        :param pulumi.Input[str] config: Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+               `create_port_resources_origin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first
+               without `config`, then add it on a subsequent apply to override default mappings.
         :param pulumi.Input[str] create_port_resources_origin: Controls whether Port creates default blueprints and mappings when the integration is created. Use `Empty` to skip
                default resource creation. Use `Port` to create default resources via Port. If omitted, default resources are created.
                Can only be set on creation.
@@ -543,6 +565,11 @@ class Integration(pulumi.CustomResource):
     @property
     @pulumi.getter
     def config(self) -> pulumi.Output[str]:
+        """
+        Integration mapping and configuration as a JSON string (use `jsonencode`). Cannot be set on creation unless
+        `create_port_resources_origin` is `Empty` (skips default resource and mapping provisioning). Otherwise create first
+        without `config`, then add it on a subsequent apply to override default mappings.
+        """
         return pulumi.get(self, "config")
 
     @property

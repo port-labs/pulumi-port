@@ -1285,7 +1285,7 @@ export interface AggregationPropertiesProperties {
      */
     icon?: pulumi.Input<string>;
     /**
-     * The aggregation method to perform on the target blueprint, one of count_entities, average_entities, average_by_property, aggregate_by_property
+     * The aggregation method to perform on the target blueprint, one of count_entities, average_entities, average_by_property, aggregate_by_property, count_distinct
      */
     method: pulumi.Input<inputs.AggregationPropertiesPropertiesMethod>;
     /**
@@ -1319,6 +1319,10 @@ export interface AggregationPropertiesPropertiesMethod {
      * Function to average the entities of the target entities
      */
     averageEntities?: pulumi.Input<inputs.AggregationPropertiesPropertiesMethodAverageEntities>;
+    /**
+     * Function to count the distinct values of a property on the target entities. Supported property types: string, number, boolean, date
+     */
+    countDistinct?: pulumi.Input<inputs.AggregationPropertiesPropertiesMethodCountDistinct>;
     /**
      * Function to count the entities of the target entities
      */
@@ -1360,6 +1364,13 @@ export interface AggregationPropertiesPropertiesMethodAverageEntities {
      * The property name on which to calculate the the time periods, e.g. $createdAt, $updated_at or any other date property
      */
     measureTimeBy?: pulumi.Input<string>;
+}
+
+export interface AggregationPropertiesPropertiesMethodCountDistinct {
+    /**
+     * The property of the target blueprint whose distinct values are counted
+     */
+    property: pulumi.Input<string>;
 }
 
 export interface AggregationPropertiesPropertiesPathFilter {

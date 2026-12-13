@@ -85,6 +85,7 @@ __all__ = [
     'AggregationPropertiesPropertiesMethodAggregateByProperty',
     'AggregationPropertiesPropertiesMethodAverageByProperty',
     'AggregationPropertiesPropertiesMethodAverageEntities',
+    'AggregationPropertiesPropertiesMethodCountDistinct',
     'AggregationPropertiesPropertiesPathFilter',
     'BlueprintCalculationProperties',
     'BlueprintCalculationPropertiesItems',
@@ -4948,7 +4949,7 @@ class AggregationPropertiesProperties(dict):
                  query: Optional[str] = None,
                  title: Optional[str] = None):
         """
-        :param 'AggregationPropertiesPropertiesMethodArgs' method: The aggregation method to perform on the target blueprint, one of count_entities, average_entities, average_by_property, aggregate_by_property
+        :param 'AggregationPropertiesPropertiesMethodArgs' method: The aggregation method to perform on the target blueprint, one of count_entities, average_entities, average_by_property, aggregate_by_property, count_distinct
         :param str target_blueprint_identifier: The identifier of the blueprint to perform the aggregation on
         :param str description: The description of the aggregation property
         :param str icon: The icon of the aggregation property
@@ -4973,7 +4974,7 @@ class AggregationPropertiesProperties(dict):
     @pulumi.getter
     def method(self) -> 'outputs.AggregationPropertiesPropertiesMethod':
         """
-        The aggregation method to perform on the target blueprint, one of count_entities, average_entities, average_by_property, aggregate_by_property
+        The aggregation method to perform on the target blueprint, one of count_entities, average_entities, average_by_property, aggregate_by_property, count_distinct
         """
         return pulumi.get(self, "method")
 
@@ -5037,6 +5038,8 @@ class AggregationPropertiesPropertiesMethod(dict):
             suggest = "average_by_property"
         elif key == "averageEntities":
             suggest = "average_entities"
+        elif key == "countDistinct":
+            suggest = "count_distinct"
         elif key == "countEntities":
             suggest = "count_entities"
 
@@ -5055,11 +5058,13 @@ class AggregationPropertiesPropertiesMethod(dict):
                  aggregate_by_property: Optional['outputs.AggregationPropertiesPropertiesMethodAggregateByProperty'] = None,
                  average_by_property: Optional['outputs.AggregationPropertiesPropertiesMethodAverageByProperty'] = None,
                  average_entities: Optional['outputs.AggregationPropertiesPropertiesMethodAverageEntities'] = None,
+                 count_distinct: Optional['outputs.AggregationPropertiesPropertiesMethodCountDistinct'] = None,
                  count_entities: Optional[bool] = None):
         """
         :param 'AggregationPropertiesPropertiesMethodAggregateByPropertyArgs' aggregate_by_property: Function to calculate the aggregate by property value of the target entities, such as sum, min, max, median
         :param 'AggregationPropertiesPropertiesMethodAverageByPropertyArgs' average_by_property: Function to calculate the average by property value of the target entities
         :param 'AggregationPropertiesPropertiesMethodAverageEntitiesArgs' average_entities: Function to average the entities of the target entities
+        :param 'AggregationPropertiesPropertiesMethodCountDistinctArgs' count_distinct: Function to count the distinct values of a property on the target entities. Supported property types: string, number, boolean, date
         :param bool count_entities: Function to count the entities of the target entities
         """
         if aggregate_by_property is not None:
@@ -5068,6 +5073,8 @@ class AggregationPropertiesPropertiesMethod(dict):
             pulumi.set(__self__, "average_by_property", average_by_property)
         if average_entities is not None:
             pulumi.set(__self__, "average_entities", average_entities)
+        if count_distinct is not None:
+            pulumi.set(__self__, "count_distinct", count_distinct)
         if count_entities is not None:
             pulumi.set(__self__, "count_entities", count_entities)
 
@@ -5094,6 +5101,14 @@ class AggregationPropertiesPropertiesMethod(dict):
         Function to average the entities of the target entities
         """
         return pulumi.get(self, "average_entities")
+
+    @property
+    @pulumi.getter(name="countDistinct")
+    def count_distinct(self) -> Optional['outputs.AggregationPropertiesPropertiesMethodCountDistinct']:
+        """
+        Function to count the distinct values of a property on the target entities. Supported property types: string, number, boolean, date
+        """
+        return pulumi.get(self, "count_distinct")
 
     @property
     @pulumi.getter(name="countEntities")
@@ -5240,6 +5255,24 @@ class AggregationPropertiesPropertiesMethodAverageEntities(dict):
         The property name on which to calculate the the time periods, e.g. $createdAt, $updated_at or any other date property
         """
         return pulumi.get(self, "measure_time_by")
+
+
+@pulumi.output_type
+class AggregationPropertiesPropertiesMethodCountDistinct(dict):
+    def __init__(__self__, *,
+                 property: str):
+        """
+        :param str property: The property of the target blueprint whose distinct values are counted
+        """
+        pulumi.set(__self__, "property", property)
+
+    @property
+    @pulumi.getter
+    def property(self) -> str:
+        """
+        The property of the target blueprint whose distinct values are counted
+        """
+        return pulumi.get(self, "property")
 
 
 @pulumi.output_type

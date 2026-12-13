@@ -10867,7 +10867,7 @@ type AggregationPropertiesProperties struct {
 	Description *string `pulumi:"description"`
 	// The icon of the aggregation property
 	Icon *string `pulumi:"icon"`
-	// The aggregation method to perform on the target blueprint, one of count_entities, average_entities, average_by_property, aggregate_by_property
+	// The aggregation method to perform on the target blueprint, one of count_entities, average_entities, average_by_property, aggregate_by_property, count_distinct
 	Method AggregationPropertiesPropertiesMethod `pulumi:"method"`
 	// Path filter to filter entities based on relation path
 	PathFilters []AggregationPropertiesPropertiesPathFilter `pulumi:"pathFilters"`
@@ -10895,7 +10895,7 @@ type AggregationPropertiesPropertiesArgs struct {
 	Description pulumi.StringPtrInput `pulumi:"description"`
 	// The icon of the aggregation property
 	Icon pulumi.StringPtrInput `pulumi:"icon"`
-	// The aggregation method to perform on the target blueprint, one of count_entities, average_entities, average_by_property, aggregate_by_property
+	// The aggregation method to perform on the target blueprint, one of count_entities, average_entities, average_by_property, aggregate_by_property, count_distinct
 	Method AggregationPropertiesPropertiesMethodInput `pulumi:"method"`
 	// Path filter to filter entities based on relation path
 	PathFilters AggregationPropertiesPropertiesPathFilterArrayInput `pulumi:"pathFilters"`
@@ -10968,7 +10968,7 @@ func (o AggregationPropertiesPropertiesOutput) Icon() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v AggregationPropertiesProperties) *string { return v.Icon }).(pulumi.StringPtrOutput)
 }
 
-// The aggregation method to perform on the target blueprint, one of count_entities, average_entities, average_by_property, aggregate_by_property
+// The aggregation method to perform on the target blueprint, one of count_entities, average_entities, average_by_property, aggregate_by_property, count_distinct
 func (o AggregationPropertiesPropertiesOutput) Method() AggregationPropertiesPropertiesMethodOutput {
 	return o.ApplyT(func(v AggregationPropertiesProperties) AggregationPropertiesPropertiesMethod { return v.Method }).(AggregationPropertiesPropertiesMethodOutput)
 }
@@ -11022,6 +11022,8 @@ type AggregationPropertiesPropertiesMethod struct {
 	AverageByProperty *AggregationPropertiesPropertiesMethodAverageByProperty `pulumi:"averageByProperty"`
 	// Function to average the entities of the target entities
 	AverageEntities *AggregationPropertiesPropertiesMethodAverageEntities `pulumi:"averageEntities"`
+	// Function to count the distinct values of a property on the target entities. Supported property types: string, number, boolean, date
+	CountDistinct *AggregationPropertiesPropertiesMethodCountDistinct `pulumi:"countDistinct"`
 	// Function to count the entities of the target entities
 	CountEntities *bool `pulumi:"countEntities"`
 }
@@ -11044,6 +11046,8 @@ type AggregationPropertiesPropertiesMethodArgs struct {
 	AverageByProperty AggregationPropertiesPropertiesMethodAverageByPropertyPtrInput `pulumi:"averageByProperty"`
 	// Function to average the entities of the target entities
 	AverageEntities AggregationPropertiesPropertiesMethodAverageEntitiesPtrInput `pulumi:"averageEntities"`
+	// Function to count the distinct values of a property on the target entities. Supported property types: string, number, boolean, date
+	CountDistinct AggregationPropertiesPropertiesMethodCountDistinctPtrInput `pulumi:"countDistinct"`
 	// Function to count the entities of the target entities
 	CountEntities pulumi.BoolPtrInput `pulumi:"countEntities"`
 }
@@ -11093,6 +11097,13 @@ func (o AggregationPropertiesPropertiesMethodOutput) AverageEntities() Aggregati
 	return o.ApplyT(func(v AggregationPropertiesPropertiesMethod) *AggregationPropertiesPropertiesMethodAverageEntities {
 		return v.AverageEntities
 	}).(AggregationPropertiesPropertiesMethodAverageEntitiesPtrOutput)
+}
+
+// Function to count the distinct values of a property on the target entities. Supported property types: string, number, boolean, date
+func (o AggregationPropertiesPropertiesMethodOutput) CountDistinct() AggregationPropertiesPropertiesMethodCountDistinctPtrOutput {
+	return o.ApplyT(func(v AggregationPropertiesPropertiesMethod) *AggregationPropertiesPropertiesMethodCountDistinct {
+		return v.CountDistinct
+	}).(AggregationPropertiesPropertiesMethodCountDistinctPtrOutput)
 }
 
 // Function to count the entities of the target entities
@@ -11584,6 +11595,143 @@ func (o AggregationPropertiesPropertiesMethodAverageEntitiesPtrOutput) MeasureTi
 			return nil
 		}
 		return v.MeasureTimeBy
+	}).(pulumi.StringPtrOutput)
+}
+
+type AggregationPropertiesPropertiesMethodCountDistinct struct {
+	// The property of the target blueprint whose distinct values are counted
+	Property string `pulumi:"property"`
+}
+
+// AggregationPropertiesPropertiesMethodCountDistinctInput is an input type that accepts AggregationPropertiesPropertiesMethodCountDistinctArgs and AggregationPropertiesPropertiesMethodCountDistinctOutput values.
+// You can construct a concrete instance of `AggregationPropertiesPropertiesMethodCountDistinctInput` via:
+//
+//	AggregationPropertiesPropertiesMethodCountDistinctArgs{...}
+type AggregationPropertiesPropertiesMethodCountDistinctInput interface {
+	pulumi.Input
+
+	ToAggregationPropertiesPropertiesMethodCountDistinctOutput() AggregationPropertiesPropertiesMethodCountDistinctOutput
+	ToAggregationPropertiesPropertiesMethodCountDistinctOutputWithContext(context.Context) AggregationPropertiesPropertiesMethodCountDistinctOutput
+}
+
+type AggregationPropertiesPropertiesMethodCountDistinctArgs struct {
+	// The property of the target blueprint whose distinct values are counted
+	Property pulumi.StringInput `pulumi:"property"`
+}
+
+func (AggregationPropertiesPropertiesMethodCountDistinctArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*AggregationPropertiesPropertiesMethodCountDistinct)(nil)).Elem()
+}
+
+func (i AggregationPropertiesPropertiesMethodCountDistinctArgs) ToAggregationPropertiesPropertiesMethodCountDistinctOutput() AggregationPropertiesPropertiesMethodCountDistinctOutput {
+	return i.ToAggregationPropertiesPropertiesMethodCountDistinctOutputWithContext(context.Background())
+}
+
+func (i AggregationPropertiesPropertiesMethodCountDistinctArgs) ToAggregationPropertiesPropertiesMethodCountDistinctOutputWithContext(ctx context.Context) AggregationPropertiesPropertiesMethodCountDistinctOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AggregationPropertiesPropertiesMethodCountDistinctOutput)
+}
+
+func (i AggregationPropertiesPropertiesMethodCountDistinctArgs) ToAggregationPropertiesPropertiesMethodCountDistinctPtrOutput() AggregationPropertiesPropertiesMethodCountDistinctPtrOutput {
+	return i.ToAggregationPropertiesPropertiesMethodCountDistinctPtrOutputWithContext(context.Background())
+}
+
+func (i AggregationPropertiesPropertiesMethodCountDistinctArgs) ToAggregationPropertiesPropertiesMethodCountDistinctPtrOutputWithContext(ctx context.Context) AggregationPropertiesPropertiesMethodCountDistinctPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AggregationPropertiesPropertiesMethodCountDistinctOutput).ToAggregationPropertiesPropertiesMethodCountDistinctPtrOutputWithContext(ctx)
+}
+
+// AggregationPropertiesPropertiesMethodCountDistinctPtrInput is an input type that accepts AggregationPropertiesPropertiesMethodCountDistinctArgs, AggregationPropertiesPropertiesMethodCountDistinctPtr and AggregationPropertiesPropertiesMethodCountDistinctPtrOutput values.
+// You can construct a concrete instance of `AggregationPropertiesPropertiesMethodCountDistinctPtrInput` via:
+//
+//	        AggregationPropertiesPropertiesMethodCountDistinctArgs{...}
+//
+//	or:
+//
+//	        nil
+type AggregationPropertiesPropertiesMethodCountDistinctPtrInput interface {
+	pulumi.Input
+
+	ToAggregationPropertiesPropertiesMethodCountDistinctPtrOutput() AggregationPropertiesPropertiesMethodCountDistinctPtrOutput
+	ToAggregationPropertiesPropertiesMethodCountDistinctPtrOutputWithContext(context.Context) AggregationPropertiesPropertiesMethodCountDistinctPtrOutput
+}
+
+type aggregationPropertiesPropertiesMethodCountDistinctPtrType AggregationPropertiesPropertiesMethodCountDistinctArgs
+
+func AggregationPropertiesPropertiesMethodCountDistinctPtr(v *AggregationPropertiesPropertiesMethodCountDistinctArgs) AggregationPropertiesPropertiesMethodCountDistinctPtrInput {
+	return (*aggregationPropertiesPropertiesMethodCountDistinctPtrType)(v)
+}
+
+func (*aggregationPropertiesPropertiesMethodCountDistinctPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**AggregationPropertiesPropertiesMethodCountDistinct)(nil)).Elem()
+}
+
+func (i *aggregationPropertiesPropertiesMethodCountDistinctPtrType) ToAggregationPropertiesPropertiesMethodCountDistinctPtrOutput() AggregationPropertiesPropertiesMethodCountDistinctPtrOutput {
+	return i.ToAggregationPropertiesPropertiesMethodCountDistinctPtrOutputWithContext(context.Background())
+}
+
+func (i *aggregationPropertiesPropertiesMethodCountDistinctPtrType) ToAggregationPropertiesPropertiesMethodCountDistinctPtrOutputWithContext(ctx context.Context) AggregationPropertiesPropertiesMethodCountDistinctPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AggregationPropertiesPropertiesMethodCountDistinctPtrOutput)
+}
+
+type AggregationPropertiesPropertiesMethodCountDistinctOutput struct{ *pulumi.OutputState }
+
+func (AggregationPropertiesPropertiesMethodCountDistinctOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*AggregationPropertiesPropertiesMethodCountDistinct)(nil)).Elem()
+}
+
+func (o AggregationPropertiesPropertiesMethodCountDistinctOutput) ToAggregationPropertiesPropertiesMethodCountDistinctOutput() AggregationPropertiesPropertiesMethodCountDistinctOutput {
+	return o
+}
+
+func (o AggregationPropertiesPropertiesMethodCountDistinctOutput) ToAggregationPropertiesPropertiesMethodCountDistinctOutputWithContext(ctx context.Context) AggregationPropertiesPropertiesMethodCountDistinctOutput {
+	return o
+}
+
+func (o AggregationPropertiesPropertiesMethodCountDistinctOutput) ToAggregationPropertiesPropertiesMethodCountDistinctPtrOutput() AggregationPropertiesPropertiesMethodCountDistinctPtrOutput {
+	return o.ToAggregationPropertiesPropertiesMethodCountDistinctPtrOutputWithContext(context.Background())
+}
+
+func (o AggregationPropertiesPropertiesMethodCountDistinctOutput) ToAggregationPropertiesPropertiesMethodCountDistinctPtrOutputWithContext(ctx context.Context) AggregationPropertiesPropertiesMethodCountDistinctPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v AggregationPropertiesPropertiesMethodCountDistinct) *AggregationPropertiesPropertiesMethodCountDistinct {
+		return &v
+	}).(AggregationPropertiesPropertiesMethodCountDistinctPtrOutput)
+}
+
+// The property of the target blueprint whose distinct values are counted
+func (o AggregationPropertiesPropertiesMethodCountDistinctOutput) Property() pulumi.StringOutput {
+	return o.ApplyT(func(v AggregationPropertiesPropertiesMethodCountDistinct) string { return v.Property }).(pulumi.StringOutput)
+}
+
+type AggregationPropertiesPropertiesMethodCountDistinctPtrOutput struct{ *pulumi.OutputState }
+
+func (AggregationPropertiesPropertiesMethodCountDistinctPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**AggregationPropertiesPropertiesMethodCountDistinct)(nil)).Elem()
+}
+
+func (o AggregationPropertiesPropertiesMethodCountDistinctPtrOutput) ToAggregationPropertiesPropertiesMethodCountDistinctPtrOutput() AggregationPropertiesPropertiesMethodCountDistinctPtrOutput {
+	return o
+}
+
+func (o AggregationPropertiesPropertiesMethodCountDistinctPtrOutput) ToAggregationPropertiesPropertiesMethodCountDistinctPtrOutputWithContext(ctx context.Context) AggregationPropertiesPropertiesMethodCountDistinctPtrOutput {
+	return o
+}
+
+func (o AggregationPropertiesPropertiesMethodCountDistinctPtrOutput) Elem() AggregationPropertiesPropertiesMethodCountDistinctOutput {
+	return o.ApplyT(func(v *AggregationPropertiesPropertiesMethodCountDistinct) AggregationPropertiesPropertiesMethodCountDistinct {
+		if v != nil {
+			return *v
+		}
+		var ret AggregationPropertiesPropertiesMethodCountDistinct
+		return ret
+	}).(AggregationPropertiesPropertiesMethodCountDistinctOutput)
+}
+
+// The property of the target blueprint whose distinct values are counted
+func (o AggregationPropertiesPropertiesMethodCountDistinctPtrOutput) Property() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AggregationPropertiesPropertiesMethodCountDistinct) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Property
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -43392,6 +43540,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*AggregationPropertiesPropertiesMethodAverageByPropertyPtrInput)(nil)).Elem(), AggregationPropertiesPropertiesMethodAverageByPropertyArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AggregationPropertiesPropertiesMethodAverageEntitiesInput)(nil)).Elem(), AggregationPropertiesPropertiesMethodAverageEntitiesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AggregationPropertiesPropertiesMethodAverageEntitiesPtrInput)(nil)).Elem(), AggregationPropertiesPropertiesMethodAverageEntitiesArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AggregationPropertiesPropertiesMethodCountDistinctInput)(nil)).Elem(), AggregationPropertiesPropertiesMethodCountDistinctArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AggregationPropertiesPropertiesMethodCountDistinctPtrInput)(nil)).Elem(), AggregationPropertiesPropertiesMethodCountDistinctArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AggregationPropertiesPropertiesPathFilterInput)(nil)).Elem(), AggregationPropertiesPropertiesPathFilterArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AggregationPropertiesPropertiesPathFilterArrayInput)(nil)).Elem(), AggregationPropertiesPropertiesPathFilterArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*BlueprintCalculationPropertiesInput)(nil)).Elem(), BlueprintCalculationPropertiesArgs{})
@@ -43896,6 +44046,8 @@ func init() {
 	pulumi.RegisterOutputType(AggregationPropertiesPropertiesMethodAverageByPropertyPtrOutput{})
 	pulumi.RegisterOutputType(AggregationPropertiesPropertiesMethodAverageEntitiesOutput{})
 	pulumi.RegisterOutputType(AggregationPropertiesPropertiesMethodAverageEntitiesPtrOutput{})
+	pulumi.RegisterOutputType(AggregationPropertiesPropertiesMethodCountDistinctOutput{})
+	pulumi.RegisterOutputType(AggregationPropertiesPropertiesMethodCountDistinctPtrOutput{})
 	pulumi.RegisterOutputType(AggregationPropertiesPropertiesPathFilterOutput{})
 	pulumi.RegisterOutputType(AggregationPropertiesPropertiesPathFilterArrayOutput{})
 	pulumi.RegisterOutputType(BlueprintCalculationPropertiesOutput{})
