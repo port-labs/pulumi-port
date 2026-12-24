@@ -4110,7 +4110,7 @@
                 },
                 "fallback": {
                     "type": "boolean",
-                    "description": "Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `source_outlet_identifier`.\n"
+                    "description": "Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `source_outlet_identifier`. Not allowed on connections leaving a `decision` node.\n"
                 },
                 "sourceIdentifier": {
                     "type": "string",
@@ -4118,7 +4118,7 @@
                 },
                 "sourceOutletIdentifier": {
                     "type": "string",
-                    "description": "The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and not allowed for any other node type.\n"
+                    "description": "The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.\n"
                 },
                 "targetIdentifier": {
                     "type": "string",
@@ -4145,6 +4145,10 @@
                     "$ref": "#/types/port:index/WorkflowNodeCondition:WorkflowNodeCondition",
                     "description": "A condition node that branches the workflow based on JQ expressions. Connections leaving this node must set `source_outlet_identifier` or `fallback`.\n"
                 },
+                "decision": {
+                    "$ref": "#/types/port:index/WorkflowNodeDecision:WorkflowNodeDecision",
+                    "description": "An AI decision node that asks Port AI a yes/no (`boolean`), multiple-choice (`choice`) or `score` question about `state` and continues down the matching outlet. Connections leaving a `boolean` or `choice` decision node must set `source_outlet_identifier` (`yes`/`no`, or the `criteria` keys). `fallback` is not supported.\n"
+                },
                 "description": {
                     "type": "string",
                     "description": "The description of the node\n"
@@ -4170,8 +4174,7 @@
                     "description": "An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `source_outlet_identifier`.\n"
                 },
                 "integrationAction": {
-                    "$ref": "#/types/port:index/WorkflowNodeIntegrationAction:WorkflowNodeIntegrationAction",
-                    "description": "An integration action node that invokes an installed integration.\n"
+                    "$ref": "#/types/port:index/WorkflowNodeIntegrationAction:WorkflowNodeIntegrationAction"
                 },
                 "kafka": {
                     "$ref": "#/types/port:index/WorkflowNodeKafka:WorkflowNodeKafka",
@@ -4216,8 +4219,7 @@
                     "description": "When true, the workflow service writes extended per-node run logs\n"
                 },
                 "webhook": {
-                    "$ref": "#/types/port:index/WorkflowNodeWebhook:WorkflowNodeWebhook",
-                    "description": "A webhook node that sends an HTTP request.\n"
+                    "$ref": "#/types/port:index/WorkflowNodeWebhook:WorkflowNodeWebhook"
                 },
                 "workflowTrigger": {
                     "$ref": "#/types/port:index/WorkflowNodeWorkflowTrigger:WorkflowNodeWorkflowTrigger",
@@ -4422,6 +4424,68 @@
                 }
             },
             "type": "object"
+        },
+        "port:index/WorkflowNodeDecision:WorkflowNodeDecision": {
+            "properties": {
+                "questions": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/types/port:index/WorkflowNodeDecisionQuestions:WorkflowNodeDecisionQuestions"
+                    },
+                    "description": "The question the node asks, keyed by an identifier. Exactly one question must be set. Use the key `decision`: the API accepts other keys, but Port's workflow builder and the `answers.decision` output reference expect `decision`. Required when the node is declared.\n"
+                },
+                "state": {
+                    "type": "string",
+                    "description": "The context the AI evaluates the questions against. Accepts text or a JQ template in `{{ }}`. Exactly one of `state` or `state_json` must be set.\n"
+                },
+                "stateJson": {
+                    "type": "string",
+                    "description": "The context the AI evaluates the questions against, as a JSON encoded object. Exactly one of `state` or `state_json` must be set.\n"
+                },
+                "timeoutMinutes": {
+                    "type": "integer",
+                    "description": "The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.\n"
+                }
+            },
+            "type": "object",
+            "language": {
+                "nodejs": {
+                    "requiredOutputs": [
+                        "timeoutMinutes"
+                    ]
+                }
+            }
+        },
+        "port:index/WorkflowNodeDecisionQuestions:WorkflowNodeDecisionQuestions": {
+            "properties": {
+                "criteria": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "For `boolean` questions, the optional description of the `true` and `false` answers (keys `true` and `false`). For `choice` questions, the options keyed by outlet identifier, at least two. Cannot be combined with `score_levels`.\n"
+                },
+                "instructions": {
+                    "type": "string",
+                    "description": "The question the AI answers.\n"
+                },
+                "scoreLevels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "For `score` questions, the levels the AI picks from, at least two. Cannot be combined with `criteria`.\n"
+                },
+                "type": {
+                    "type": "string",
+                    "description": "The type of the question: `boolean` routes to the `yes` or `no` outlet, `choice` routes to one outlet per `criteria` key, and `score` picks one of the `score_levels` without branching.\n"
+                }
+            },
+            "type": "object",
+            "required": [
+                "instructions",
+                "type"
+            ]
         },
         "port:index/WorkflowNodeEventTrigger:WorkflowNodeEventTrigger": {
             "properties": {
