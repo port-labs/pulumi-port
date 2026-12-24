@@ -167,6 +167,8 @@ __all__ = [
     'WorkflowNodeConditionOutlet',
     'WorkflowNodeConditionOutletStatusLabel',
     'WorkflowNodeConditionOutletWorkflowStatusLabel',
+    'WorkflowNodeDecision',
+    'WorkflowNodeDecisionQuestions',
     'WorkflowNodeEventTrigger',
     'WorkflowNodeEventTriggerCondition',
     'WorkflowNodeExecuteWorkflow',
@@ -10089,8 +10091,8 @@ class WorkflowConnection(dict):
         :param str source_identifier: The identifier of the source node
         :param str target_identifier: The identifier of the target node
         :param str description: The description of the connection
-        :param bool fallback: Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `source_outlet_identifier`.
-        :param str source_outlet_identifier: The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and not allowed for any other node type.
+        :param bool fallback: Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `source_outlet_identifier`. Not allowed on connections leaving a `decision` node.
+        :param str source_outlet_identifier: The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
         """
         pulumi.set(__self__, "source_identifier", source_identifier)
         pulumi.set(__self__, "target_identifier", target_identifier)
@@ -10129,7 +10131,7 @@ class WorkflowConnection(dict):
     @pulumi.getter
     def fallback(self) -> Optional[bool]:
         """
-        Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `source_outlet_identifier`.
+        Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `source_outlet_identifier`. Not allowed on connections leaving a `decision` node.
         """
         return pulumi.get(self, "fallback")
 
@@ -10137,7 +10139,7 @@ class WorkflowConnection(dict):
     @pulumi.getter(name="sourceOutletIdentifier")
     def source_outlet_identifier(self) -> Optional[str]:
         """
-        The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and not allowed for any other node type.
+        The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
         """
         return pulumi.get(self, "source_outlet_identifier")
 
@@ -10180,6 +10182,7 @@ class WorkflowNode(dict):
                  ai: Optional['outputs.WorkflowNodeAi'] = None,
                  ai_agent: Optional['outputs.WorkflowNodeAiAgent'] = None,
                  condition: Optional['outputs.WorkflowNodeCondition'] = None,
+                 decision: Optional['outputs.WorkflowNodeDecision'] = None,
                  description: Optional[str] = None,
                  event_trigger: Optional['outputs.WorkflowNodeEventTrigger'] = None,
                  execute_workflow: Optional['outputs.WorkflowNodeExecuteWorkflow'] = None,
@@ -10202,12 +10205,12 @@ class WorkflowNode(dict):
         :param 'WorkflowNodeAiArgs' ai: An AI node that runs a prompt through Port AI.
         :param 'WorkflowNodeAiAgentArgs' ai_agent: An AI agent node that invokes a configured Port AI agent.
         :param 'WorkflowNodeConditionArgs' condition: A condition node that branches the workflow based on JQ expressions. Connections leaving this node must set `source_outlet_identifier` or `fallback`.
+        :param 'WorkflowNodeDecisionArgs' decision: An AI decision node that asks Port AI a yes/no (`boolean`), multiple-choice (`choice`) or `score` question about `state` and continues down the matching outlet. Connections leaving a `boolean` or `choice` decision node must set `source_outlet_identifier` (`yes`/`no`, or the `criteria` keys). `fallback` is not supported.
         :param str description: The description of the node
         :param 'WorkflowNodeEventTriggerArgs' event_trigger: An event trigger node that starts the workflow when an entity event occurs.
         :param 'WorkflowNodeExecuteWorkflowArgs' execute_workflow: An execute workflow node that starts a run of another workflow through one of its `workflow_trigger` nodes. A workflow cannot execute itself, directly or through other workflows: Port fails such a run when it starts.
         :param str icon: The icon of the node
         :param 'WorkflowNodeInputArgs' input: An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `source_outlet_identifier`.
-        :param 'WorkflowNodeIntegrationActionArgs' integration_action: An integration action node that invokes an installed integration.
         :param 'WorkflowNodeKafkaArgs' kafka: A Kafka node that publishes a message to the organization's Kafka topic.
         :param Sequence[str] links: Link templates (supporting `{{ .result.field }}` interpolation) evaluated when the node run completes (max 3)
         :param 'WorkflowNodeScheduleTriggerArgs' schedule_trigger: A schedule trigger node that starts the workflow on a cron schedule.
@@ -10217,7 +10220,6 @@ class WorkflowNode(dict):
         :param 'WorkflowNodeUpsertEntityArgs' upsert_entity: An upsert entity node that creates or updates an entity in the catalog.
         :param Mapping[str, str] variables: Named expressions made available to the node at run time
         :param bool verbose: When true, the workflow service writes extended per-node run logs
-        :param 'WorkflowNodeWebhookArgs' webhook: A webhook node that sends an HTTP request.
         :param 'WorkflowNodeWorkflowTriggerArgs' workflow_trigger: A workflow trigger node that lets other workflows execute this workflow through an `execute_workflow` node. The input passed by the calling workflow is available as the output of this node.
         """
         pulumi.set(__self__, "identifier", identifier)
@@ -10227,6 +10229,8 @@ class WorkflowNode(dict):
             pulumi.set(__self__, "ai_agent", ai_agent)
         if condition is not None:
             pulumi.set(__self__, "condition", condition)
+        if decision is not None:
+            pulumi.set(__self__, "decision", decision)
         if description is not None:
             pulumi.set(__self__, "description", description)
         if event_trigger is not None:
@@ -10296,6 +10300,14 @@ class WorkflowNode(dict):
 
     @property
     @pulumi.getter
+    def decision(self) -> Optional['outputs.WorkflowNodeDecision']:
+        """
+        An AI decision node that asks Port AI a yes/no (`boolean`), multiple-choice (`choice`) or `score` question about `state` and continues down the matching outlet. Connections leaving a `boolean` or `choice` decision node must set `source_outlet_identifier` (`yes`/`no`, or the `criteria` keys). `fallback` is not supported.
+        """
+        return pulumi.get(self, "decision")
+
+    @property
+    @pulumi.getter
     def description(self) -> Optional[str]:
         """
         The description of the node
@@ -10337,9 +10349,6 @@ class WorkflowNode(dict):
     @property
     @pulumi.getter(name="integrationAction")
     def integration_action(self) -> Optional['outputs.WorkflowNodeIntegrationAction']:
-        """
-        An integration action node that invokes an installed integration.
-        """
         return pulumi.get(self, "integration_action")
 
     @property
@@ -10417,9 +10426,6 @@ class WorkflowNode(dict):
     @property
     @pulumi.getter
     def webhook(self) -> Optional['outputs.WorkflowNodeWebhook']:
-        """
-        A webhook node that sends an HTTP request.
-        """
         return pulumi.get(self, "webhook")
 
     @property
@@ -10871,6 +10877,150 @@ class WorkflowNodeConditionOutletWorkflowStatusLabel(dict):
         Semantic variant controlling the label color/style. One of `success`, `alert`.
         """
         return pulumi.get(self, "variant")
+
+
+@pulumi.output_type
+class WorkflowNodeDecision(dict):
+    @staticmethod
+    def __key_warning(key: str):
+        suggest = None
+        if key == "stateJson":
+            suggest = "state_json"
+        elif key == "timeoutMinutes":
+            suggest = "timeout_minutes"
+
+        if suggest:
+            pulumi.log.warn(f"Key '{key}' not found in WorkflowNodeDecision. Access the value via the '{suggest}' property getter instead.")
+
+    def __getitem__(self, key: str) -> Any:
+        WorkflowNodeDecision.__key_warning(key)
+        return super().__getitem__(key)
+
+    def get(self, key: str, default = None) -> Any:
+        WorkflowNodeDecision.__key_warning(key)
+        return super().get(key, default)
+
+    def __init__(__self__, *,
+                 questions: Optional[Mapping[str, 'outputs.WorkflowNodeDecisionQuestions']] = None,
+                 state: Optional[str] = None,
+                 state_json: Optional[str] = None,
+                 timeout_minutes: Optional[int] = None):
+        """
+        :param Mapping[str, 'WorkflowNodeDecisionQuestionsArgs'] questions: The question the node asks, keyed by an identifier. Exactly one question must be set. Use the key `decision`: the API accepts other keys, but Port's workflow builder and the `answers.decision` output reference expect `decision`. Required when the node is declared.
+        :param str state: The context the AI evaluates the questions against. Accepts text or a JQ template in `{{ }}`. Exactly one of `state` or `state_json` must be set.
+        :param str state_json: The context the AI evaluates the questions against, as a JSON encoded object. Exactly one of `state` or `state_json` must be set.
+        :param int timeout_minutes: The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
+        """
+        if questions is not None:
+            pulumi.set(__self__, "questions", questions)
+        if state is not None:
+            pulumi.set(__self__, "state", state)
+        if state_json is not None:
+            pulumi.set(__self__, "state_json", state_json)
+        if timeout_minutes is not None:
+            pulumi.set(__self__, "timeout_minutes", timeout_minutes)
+
+    @property
+    @pulumi.getter
+    def questions(self) -> Optional[Mapping[str, 'outputs.WorkflowNodeDecisionQuestions']]:
+        """
+        The question the node asks, keyed by an identifier. Exactly one question must be set. Use the key `decision`: the API accepts other keys, but Port's workflow builder and the `answers.decision` output reference expect `decision`. Required when the node is declared.
+        """
+        return pulumi.get(self, "questions")
+
+    @property
+    @pulumi.getter
+    def state(self) -> Optional[str]:
+        """
+        The context the AI evaluates the questions against. Accepts text or a JQ template in `{{ }}`. Exactly one of `state` or `state_json` must be set.
+        """
+        return pulumi.get(self, "state")
+
+    @property
+    @pulumi.getter(name="stateJson")
+    def state_json(self) -> Optional[str]:
+        """
+        The context the AI evaluates the questions against, as a JSON encoded object. Exactly one of `state` or `state_json` must be set.
+        """
+        return pulumi.get(self, "state_json")
+
+    @property
+    @pulumi.getter(name="timeoutMinutes")
+    def timeout_minutes(self) -> Optional[int]:
+        """
+        The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
+        """
+        return pulumi.get(self, "timeout_minutes")
+
+
+@pulumi.output_type
+class WorkflowNodeDecisionQuestions(dict):
+    @staticmethod
+    def __key_warning(key: str):
+        suggest = None
+        if key == "scoreLevels":
+            suggest = "score_levels"
+
+        if suggest:
+            pulumi.log.warn(f"Key '{key}' not found in WorkflowNodeDecisionQuestions. Access the value via the '{suggest}' property getter instead.")
+
+    def __getitem__(self, key: str) -> Any:
+        WorkflowNodeDecisionQuestions.__key_warning(key)
+        return super().__getitem__(key)
+
+    def get(self, key: str, default = None) -> Any:
+        WorkflowNodeDecisionQuestions.__key_warning(key)
+        return super().get(key, default)
+
+    def __init__(__self__, *,
+                 instructions: str,
+                 type: str,
+                 criteria: Optional[Mapping[str, str]] = None,
+                 score_levels: Optional[Sequence[str]] = None):
+        """
+        :param str instructions: The question the AI answers.
+        :param str type: The type of the question: `boolean` routes to the `yes` or `no` outlet, `choice` routes to one outlet per `criteria` key, and `score` picks one of the `score_levels` without branching.
+        :param Mapping[str, str] criteria: For `boolean` questions, the optional description of the `true` and `false` answers (keys `true` and `false`). For `choice` questions, the options keyed by outlet identifier, at least two. Cannot be combined with `score_levels`.
+        :param Sequence[str] score_levels: For `score` questions, the levels the AI picks from, at least two. Cannot be combined with `criteria`.
+        """
+        pulumi.set(__self__, "instructions", instructions)
+        pulumi.set(__self__, "type", type)
+        if criteria is not None:
+            pulumi.set(__self__, "criteria", criteria)
+        if score_levels is not None:
+            pulumi.set(__self__, "score_levels", score_levels)
+
+    @property
+    @pulumi.getter
+    def instructions(self) -> str:
+        """
+        The question the AI answers.
+        """
+        return pulumi.get(self, "instructions")
+
+    @property
+    @pulumi.getter
+    def type(self) -> str:
+        """
+        The type of the question: `boolean` routes to the `yes` or `no` outlet, `choice` routes to one outlet per `criteria` key, and `score` picks one of the `score_levels` without branching.
+        """
+        return pulumi.get(self, "type")
+
+    @property
+    @pulumi.getter
+    def criteria(self) -> Optional[Mapping[str, str]]:
+        """
+        For `boolean` questions, the optional description of the `true` and `false` answers (keys `true` and `false`). For `choice` questions, the options keyed by outlet identifier, at least two. Cannot be combined with `score_levels`.
+        """
+        return pulumi.get(self, "criteria")
+
+    @property
+    @pulumi.getter(name="scoreLevels")
+    def score_levels(self) -> Optional[Sequence[str]]:
+        """
+        For `score` questions, the levels the AI picks from, at least two. Cannot be combined with `criteria`.
+        """
+        return pulumi.get(self, "score_levels")
 
 
 @pulumi.output_type

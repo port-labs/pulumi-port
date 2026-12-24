@@ -2804,7 +2804,7 @@ export interface WorkflowConnection {
      */
     description?: pulumi.Input<string>;
     /**
-     * Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `sourceOutletIdentifier`.
+     * Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `sourceOutletIdentifier`. Not allowed on connections leaving a `decision` node.
      */
     fallback?: pulumi.Input<boolean>;
     /**
@@ -2812,7 +2812,7 @@ export interface WorkflowConnection {
      */
     sourceIdentifier: pulumi.Input<string>;
     /**
-     * The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and not allowed for any other node type.
+     * The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
      */
     sourceOutletIdentifier?: pulumi.Input<string>;
     /**
@@ -2834,6 +2834,10 @@ export interface WorkflowNode {
      * A condition node that branches the workflow based on JQ expressions. Connections leaving this node must set `sourceOutletIdentifier` or `fallback`.
      */
     condition?: pulumi.Input<inputs.WorkflowNodeCondition>;
+    /**
+     * An AI decision node that asks Port AI a yes/no (`boolean`), multiple-choice (`choice`) or `score` question about `state` and continues down the matching outlet. Connections leaving a `boolean` or `choice` decision node must set `sourceOutletIdentifier` (`yes`/`no`, or the `criteria` keys). `fallback` is not supported.
+     */
+    decision?: pulumi.Input<inputs.WorkflowNodeDecision>;
     /**
      * The description of the node
      */
@@ -2858,9 +2862,6 @@ export interface WorkflowNode {
      * An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `sourceOutletIdentifier`.
      */
     input?: pulumi.Input<inputs.WorkflowNodeInput>;
-    /**
-     * An integration action node that invokes an installed integration.
-     */
     integrationAction?: pulumi.Input<inputs.WorkflowNodeIntegrationAction>;
     /**
      * A Kafka node that publishes a message to the organization's Kafka topic.
@@ -2898,9 +2899,6 @@ export interface WorkflowNode {
      * When true, the workflow service writes extended per-node run logs
      */
     verbose?: pulumi.Input<boolean>;
-    /**
-     * A webhook node that sends an HTTP request.
-     */
     webhook?: pulumi.Input<inputs.WorkflowNodeWebhook>;
     /**
      * A workflow trigger node that lets other workflows execute this workflow through an `executeWorkflow` node. The input passed by the calling workflow is available as the output of this node.
@@ -3031,6 +3029,44 @@ export interface WorkflowNodeConditionOutletWorkflowStatusLabel {
      * Semantic variant controlling the label color/style. One of `success`, `alert`.
      */
     variant?: pulumi.Input<string>;
+}
+
+export interface WorkflowNodeDecision {
+    /**
+     * The question the node asks, keyed by an identifier. Exactly one question must be set. Use the key `decision`: the API accepts other keys, but Port's workflow builder and the `answers.decision` output reference expect `decision`. Required when the node is declared.
+     */
+    questions?: pulumi.Input<{[key: string]: pulumi.Input<inputs.WorkflowNodeDecisionQuestions>}>;
+    /**
+     * The context the AI evaluates the questions against. Accepts text or a JQ template in `{{ }}`. Exactly one of `state` or `stateJson` must be set.
+     */
+    state?: pulumi.Input<string>;
+    /**
+     * The context the AI evaluates the questions against, as a JSON encoded object. Exactly one of `state` or `stateJson` must be set.
+     */
+    stateJson?: pulumi.Input<string>;
+    /**
+     * The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
+     */
+    timeoutMinutes?: pulumi.Input<number>;
+}
+
+export interface WorkflowNodeDecisionQuestions {
+    /**
+     * For `boolean` questions, the optional description of the `true` and `false` answers (keys `true` and `false`). For `choice` questions, the options keyed by outlet identifier, at least two. Cannot be combined with `scoreLevels`.
+     */
+    criteria?: pulumi.Input<{[key: string]: pulumi.Input<string>}>;
+    /**
+     * The question the AI answers.
+     */
+    instructions: pulumi.Input<string>;
+    /**
+     * For `score` questions, the levels the AI picks from, at least two. Cannot be combined with `criteria`.
+     */
+    scoreLevels?: pulumi.Input<pulumi.Input<string>[]>;
+    /**
+     * The type of the question: `boolean` routes to the `yes` or `no` outlet, `choice` routes to one outlet per `criteria` key, and `score` picks one of the `scoreLevels` without branching.
+     */
+    type: pulumi.Input<string>;
 }
 
 export interface WorkflowNodeEventTrigger {

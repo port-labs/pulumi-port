@@ -23121,11 +23121,11 @@ func (o WebhookSecurityPtrOutput) SignaturePrefix() pulumi.StringPtrOutput {
 type WorkflowConnection struct {
 	// The description of the connection
 	Description *string `pulumi:"description"`
-	// Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `sourceOutletIdentifier`.
+	// Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `sourceOutletIdentifier`. Not allowed on connections leaving a `decision` node.
 	Fallback *bool `pulumi:"fallback"`
 	// The identifier of the source node
 	SourceIdentifier string `pulumi:"sourceIdentifier"`
-	// The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and not allowed for any other node type.
+	// The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
 	SourceOutletIdentifier *string `pulumi:"sourceOutletIdentifier"`
 	// The identifier of the target node
 	TargetIdentifier string `pulumi:"targetIdentifier"`
@@ -23145,11 +23145,11 @@ type WorkflowConnectionInput interface {
 type WorkflowConnectionArgs struct {
 	// The description of the connection
 	Description pulumi.StringPtrInput `pulumi:"description"`
-	// Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `sourceOutletIdentifier`.
+	// Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `sourceOutletIdentifier`. Not allowed on connections leaving a `decision` node.
 	Fallback pulumi.BoolPtrInput `pulumi:"fallback"`
 	// The identifier of the source node
 	SourceIdentifier pulumi.StringInput `pulumi:"sourceIdentifier"`
-	// The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and not allowed for any other node type.
+	// The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
 	SourceOutletIdentifier pulumi.StringPtrInput `pulumi:"sourceOutletIdentifier"`
 	// The identifier of the target node
 	TargetIdentifier pulumi.StringInput `pulumi:"targetIdentifier"`
@@ -23211,7 +23211,7 @@ func (o WorkflowConnectionOutput) Description() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkflowConnection) *string { return v.Description }).(pulumi.StringPtrOutput)
 }
 
-// Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `sourceOutletIdentifier`.
+// Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `sourceOutletIdentifier`. Not allowed on connections leaving a `decision` node.
 func (o WorkflowConnectionOutput) Fallback() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v WorkflowConnection) *bool { return v.Fallback }).(pulumi.BoolPtrOutput)
 }
@@ -23221,7 +23221,7 @@ func (o WorkflowConnectionOutput) SourceIdentifier() pulumi.StringOutput {
 	return o.ApplyT(func(v WorkflowConnection) string { return v.SourceIdentifier }).(pulumi.StringOutput)
 }
 
-// The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and not allowed for any other node type.
+// The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
 func (o WorkflowConnectionOutput) SourceOutletIdentifier() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkflowConnection) *string { return v.SourceOutletIdentifier }).(pulumi.StringPtrOutput)
 }
@@ -23258,6 +23258,8 @@ type WorkflowNode struct {
 	AiAgent *WorkflowNodeAiAgent `pulumi:"aiAgent"`
 	// A condition node that branches the workflow based on JQ expressions. Connections leaving this node must set `sourceOutletIdentifier` or `fallback`.
 	Condition *WorkflowNodeCondition `pulumi:"condition"`
+	// An AI decision node that asks Port AI a yes/no (`boolean`), multiple-choice (`choice`) or `score` question about `state` and continues down the matching outlet. Connections leaving a `boolean` or `choice` decision node must set `sourceOutletIdentifier` (`yes`/`no`, or the `criteria` keys). `fallback` is not supported.
+	Decision *WorkflowNodeDecision `pulumi:"decision"`
 	// The description of the node
 	Description *string `pulumi:"description"`
 	// An event trigger node that starts the workflow when an entity event occurs.
@@ -23269,8 +23271,7 @@ type WorkflowNode struct {
 	// The identifier of the node
 	Identifier string `pulumi:"identifier"`
 	// An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `sourceOutletIdentifier`.
-	Input *WorkflowNodeInputType `pulumi:"input"`
-	// An integration action node that invokes an installed integration.
+	Input             *WorkflowNodeInputType         `pulumi:"input"`
 	IntegrationAction *WorkflowNodeIntegrationAction `pulumi:"integrationAction"`
 	// A Kafka node that publishes a message to the organization's Kafka topic.
 	Kafka *WorkflowNodeKafka `pulumi:"kafka"`
@@ -23289,8 +23290,7 @@ type WorkflowNode struct {
 	// Named expressions made available to the node at run time
 	Variables map[string]string `pulumi:"variables"`
 	// When true, the workflow service writes extended per-node run logs
-	Verbose *bool `pulumi:"verbose"`
-	// A webhook node that sends an HTTP request.
+	Verbose *bool                `pulumi:"verbose"`
 	Webhook *WorkflowNodeWebhook `pulumi:"webhook"`
 	// A workflow trigger node that lets other workflows execute this workflow through an `executeWorkflow` node. The input passed by the calling workflow is available as the output of this node.
 	WorkflowTrigger *WorkflowNodeWorkflowTrigger `pulumi:"workflowTrigger"`
@@ -23314,6 +23314,8 @@ type WorkflowNodeArgs struct {
 	AiAgent WorkflowNodeAiAgentPtrInput `pulumi:"aiAgent"`
 	// A condition node that branches the workflow based on JQ expressions. Connections leaving this node must set `sourceOutletIdentifier` or `fallback`.
 	Condition WorkflowNodeConditionPtrInput `pulumi:"condition"`
+	// An AI decision node that asks Port AI a yes/no (`boolean`), multiple-choice (`choice`) or `score` question about `state` and continues down the matching outlet. Connections leaving a `boolean` or `choice` decision node must set `sourceOutletIdentifier` (`yes`/`no`, or the `criteria` keys). `fallback` is not supported.
+	Decision WorkflowNodeDecisionPtrInput `pulumi:"decision"`
 	// The description of the node
 	Description pulumi.StringPtrInput `pulumi:"description"`
 	// An event trigger node that starts the workflow when an entity event occurs.
@@ -23325,8 +23327,7 @@ type WorkflowNodeArgs struct {
 	// The identifier of the node
 	Identifier pulumi.StringInput `pulumi:"identifier"`
 	// An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `sourceOutletIdentifier`.
-	Input WorkflowNodeInputTypePtrInput `pulumi:"input"`
-	// An integration action node that invokes an installed integration.
+	Input             WorkflowNodeInputTypePtrInput         `pulumi:"input"`
 	IntegrationAction WorkflowNodeIntegrationActionPtrInput `pulumi:"integrationAction"`
 	// A Kafka node that publishes a message to the organization's Kafka topic.
 	Kafka WorkflowNodeKafkaPtrInput `pulumi:"kafka"`
@@ -23345,8 +23346,7 @@ type WorkflowNodeArgs struct {
 	// Named expressions made available to the node at run time
 	Variables pulumi.StringMapInput `pulumi:"variables"`
 	// When true, the workflow service writes extended per-node run logs
-	Verbose pulumi.BoolPtrInput `pulumi:"verbose"`
-	// A webhook node that sends an HTTP request.
+	Verbose pulumi.BoolPtrInput         `pulumi:"verbose"`
 	Webhook WorkflowNodeWebhookPtrInput `pulumi:"webhook"`
 	// A workflow trigger node that lets other workflows execute this workflow through an `executeWorkflow` node. The input passed by the calling workflow is available as the output of this node.
 	WorkflowTrigger WorkflowNodeWorkflowTriggerPtrInput `pulumi:"workflowTrigger"`
@@ -23418,6 +23418,11 @@ func (o WorkflowNodeOutput) Condition() WorkflowNodeConditionPtrOutput {
 	return o.ApplyT(func(v WorkflowNode) *WorkflowNodeCondition { return v.Condition }).(WorkflowNodeConditionPtrOutput)
 }
 
+// An AI decision node that asks Port AI a yes/no (`boolean`), multiple-choice (`choice`) or `score` question about `state` and continues down the matching outlet. Connections leaving a `boolean` or `choice` decision node must set `sourceOutletIdentifier` (`yes`/`no`, or the `criteria` keys). `fallback` is not supported.
+func (o WorkflowNodeOutput) Decision() WorkflowNodeDecisionPtrOutput {
+	return o.ApplyT(func(v WorkflowNode) *WorkflowNodeDecision { return v.Decision }).(WorkflowNodeDecisionPtrOutput)
+}
+
 // The description of the node
 func (o WorkflowNodeOutput) Description() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkflowNode) *string { return v.Description }).(pulumi.StringPtrOutput)
@@ -23448,7 +23453,6 @@ func (o WorkflowNodeOutput) Input() WorkflowNodeInputTypePtrOutput {
 	return o.ApplyT(func(v WorkflowNode) *WorkflowNodeInputType { return v.Input }).(WorkflowNodeInputTypePtrOutput)
 }
 
-// An integration action node that invokes an installed integration.
 func (o WorkflowNodeOutput) IntegrationAction() WorkflowNodeIntegrationActionPtrOutput {
 	return o.ApplyT(func(v WorkflowNode) *WorkflowNodeIntegrationAction { return v.IntegrationAction }).(WorkflowNodeIntegrationActionPtrOutput)
 }
@@ -23498,7 +23502,6 @@ func (o WorkflowNodeOutput) Verbose() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v WorkflowNode) *bool { return v.Verbose }).(pulumi.BoolPtrOutput)
 }
 
-// A webhook node that sends an HTTP request.
 func (o WorkflowNodeOutput) Webhook() WorkflowNodeWebhookPtrOutput {
 	return o.ApplyT(func(v WorkflowNode) *WorkflowNodeWebhook { return v.Webhook }).(WorkflowNodeWebhookPtrOutput)
 }
@@ -24728,6 +24731,324 @@ func (o WorkflowNodeConditionOutletWorkflowStatusLabelPtrOutput) Variant() pulum
 		}
 		return v.Variant
 	}).(pulumi.StringPtrOutput)
+}
+
+type WorkflowNodeDecision struct {
+	// The question the node asks, keyed by an identifier. Exactly one question must be set. Use the key `decision`: the API accepts other keys, but Port's workflow builder and the `answers.decision` output reference expect `decision`. Required when the node is declared.
+	Questions map[string]WorkflowNodeDecisionQuestions `pulumi:"questions"`
+	// The context the AI evaluates the questions against. Accepts text or a JQ template in `{{ }}`. Exactly one of `state` or `stateJson` must be set.
+	State *string `pulumi:"state"`
+	// The context the AI evaluates the questions against, as a JSON encoded object. Exactly one of `state` or `stateJson` must be set.
+	StateJson *string `pulumi:"stateJson"`
+	// The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
+	TimeoutMinutes *int `pulumi:"timeoutMinutes"`
+}
+
+// WorkflowNodeDecisionInput is an input type that accepts WorkflowNodeDecisionArgs and WorkflowNodeDecisionOutput values.
+// You can construct a concrete instance of `WorkflowNodeDecisionInput` via:
+//
+//	WorkflowNodeDecisionArgs{...}
+type WorkflowNodeDecisionInput interface {
+	pulumi.Input
+
+	ToWorkflowNodeDecisionOutput() WorkflowNodeDecisionOutput
+	ToWorkflowNodeDecisionOutputWithContext(context.Context) WorkflowNodeDecisionOutput
+}
+
+type WorkflowNodeDecisionArgs struct {
+	// The question the node asks, keyed by an identifier. Exactly one question must be set. Use the key `decision`: the API accepts other keys, but Port's workflow builder and the `answers.decision` output reference expect `decision`. Required when the node is declared.
+	Questions WorkflowNodeDecisionQuestionsMapInput `pulumi:"questions"`
+	// The context the AI evaluates the questions against. Accepts text or a JQ template in `{{ }}`. Exactly one of `state` or `stateJson` must be set.
+	State pulumi.StringPtrInput `pulumi:"state"`
+	// The context the AI evaluates the questions against, as a JSON encoded object. Exactly one of `state` or `stateJson` must be set.
+	StateJson pulumi.StringPtrInput `pulumi:"stateJson"`
+	// The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
+	TimeoutMinutes pulumi.IntPtrInput `pulumi:"timeoutMinutes"`
+}
+
+func (WorkflowNodeDecisionArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkflowNodeDecision)(nil)).Elem()
+}
+
+func (i WorkflowNodeDecisionArgs) ToWorkflowNodeDecisionOutput() WorkflowNodeDecisionOutput {
+	return i.ToWorkflowNodeDecisionOutputWithContext(context.Background())
+}
+
+func (i WorkflowNodeDecisionArgs) ToWorkflowNodeDecisionOutputWithContext(ctx context.Context) WorkflowNodeDecisionOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkflowNodeDecisionOutput)
+}
+
+func (i WorkflowNodeDecisionArgs) ToWorkflowNodeDecisionPtrOutput() WorkflowNodeDecisionPtrOutput {
+	return i.ToWorkflowNodeDecisionPtrOutputWithContext(context.Background())
+}
+
+func (i WorkflowNodeDecisionArgs) ToWorkflowNodeDecisionPtrOutputWithContext(ctx context.Context) WorkflowNodeDecisionPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkflowNodeDecisionOutput).ToWorkflowNodeDecisionPtrOutputWithContext(ctx)
+}
+
+// WorkflowNodeDecisionPtrInput is an input type that accepts WorkflowNodeDecisionArgs, WorkflowNodeDecisionPtr and WorkflowNodeDecisionPtrOutput values.
+// You can construct a concrete instance of `WorkflowNodeDecisionPtrInput` via:
+//
+//	        WorkflowNodeDecisionArgs{...}
+//
+//	or:
+//
+//	        nil
+type WorkflowNodeDecisionPtrInput interface {
+	pulumi.Input
+
+	ToWorkflowNodeDecisionPtrOutput() WorkflowNodeDecisionPtrOutput
+	ToWorkflowNodeDecisionPtrOutputWithContext(context.Context) WorkflowNodeDecisionPtrOutput
+}
+
+type workflowNodeDecisionPtrType WorkflowNodeDecisionArgs
+
+func WorkflowNodeDecisionPtr(v *WorkflowNodeDecisionArgs) WorkflowNodeDecisionPtrInput {
+	return (*workflowNodeDecisionPtrType)(v)
+}
+
+func (*workflowNodeDecisionPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**WorkflowNodeDecision)(nil)).Elem()
+}
+
+func (i *workflowNodeDecisionPtrType) ToWorkflowNodeDecisionPtrOutput() WorkflowNodeDecisionPtrOutput {
+	return i.ToWorkflowNodeDecisionPtrOutputWithContext(context.Background())
+}
+
+func (i *workflowNodeDecisionPtrType) ToWorkflowNodeDecisionPtrOutputWithContext(ctx context.Context) WorkflowNodeDecisionPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkflowNodeDecisionPtrOutput)
+}
+
+type WorkflowNodeDecisionOutput struct{ *pulumi.OutputState }
+
+func (WorkflowNodeDecisionOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkflowNodeDecision)(nil)).Elem()
+}
+
+func (o WorkflowNodeDecisionOutput) ToWorkflowNodeDecisionOutput() WorkflowNodeDecisionOutput {
+	return o
+}
+
+func (o WorkflowNodeDecisionOutput) ToWorkflowNodeDecisionOutputWithContext(ctx context.Context) WorkflowNodeDecisionOutput {
+	return o
+}
+
+func (o WorkflowNodeDecisionOutput) ToWorkflowNodeDecisionPtrOutput() WorkflowNodeDecisionPtrOutput {
+	return o.ToWorkflowNodeDecisionPtrOutputWithContext(context.Background())
+}
+
+func (o WorkflowNodeDecisionOutput) ToWorkflowNodeDecisionPtrOutputWithContext(ctx context.Context) WorkflowNodeDecisionPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v WorkflowNodeDecision) *WorkflowNodeDecision {
+		return &v
+	}).(WorkflowNodeDecisionPtrOutput)
+}
+
+// The question the node asks, keyed by an identifier. Exactly one question must be set. Use the key `decision`: the API accepts other keys, but Port's workflow builder and the `answers.decision` output reference expect `decision`. Required when the node is declared.
+func (o WorkflowNodeDecisionOutput) Questions() WorkflowNodeDecisionQuestionsMapOutput {
+	return o.ApplyT(func(v WorkflowNodeDecision) map[string]WorkflowNodeDecisionQuestions { return v.Questions }).(WorkflowNodeDecisionQuestionsMapOutput)
+}
+
+// The context the AI evaluates the questions against. Accepts text or a JQ template in `{{ }}`. Exactly one of `state` or `stateJson` must be set.
+func (o WorkflowNodeDecisionOutput) State() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v WorkflowNodeDecision) *string { return v.State }).(pulumi.StringPtrOutput)
+}
+
+// The context the AI evaluates the questions against, as a JSON encoded object. Exactly one of `state` or `stateJson` must be set.
+func (o WorkflowNodeDecisionOutput) StateJson() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v WorkflowNodeDecision) *string { return v.StateJson }).(pulumi.StringPtrOutput)
+}
+
+// The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
+func (o WorkflowNodeDecisionOutput) TimeoutMinutes() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v WorkflowNodeDecision) *int { return v.TimeoutMinutes }).(pulumi.IntPtrOutput)
+}
+
+type WorkflowNodeDecisionPtrOutput struct{ *pulumi.OutputState }
+
+func (WorkflowNodeDecisionPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**WorkflowNodeDecision)(nil)).Elem()
+}
+
+func (o WorkflowNodeDecisionPtrOutput) ToWorkflowNodeDecisionPtrOutput() WorkflowNodeDecisionPtrOutput {
+	return o
+}
+
+func (o WorkflowNodeDecisionPtrOutput) ToWorkflowNodeDecisionPtrOutputWithContext(ctx context.Context) WorkflowNodeDecisionPtrOutput {
+	return o
+}
+
+func (o WorkflowNodeDecisionPtrOutput) Elem() WorkflowNodeDecisionOutput {
+	return o.ApplyT(func(v *WorkflowNodeDecision) WorkflowNodeDecision {
+		if v != nil {
+			return *v
+		}
+		var ret WorkflowNodeDecision
+		return ret
+	}).(WorkflowNodeDecisionOutput)
+}
+
+// The question the node asks, keyed by an identifier. Exactly one question must be set. Use the key `decision`: the API accepts other keys, but Port's workflow builder and the `answers.decision` output reference expect `decision`. Required when the node is declared.
+func (o WorkflowNodeDecisionPtrOutput) Questions() WorkflowNodeDecisionQuestionsMapOutput {
+	return o.ApplyT(func(v *WorkflowNodeDecision) map[string]WorkflowNodeDecisionQuestions {
+		if v == nil {
+			return nil
+		}
+		return v.Questions
+	}).(WorkflowNodeDecisionQuestionsMapOutput)
+}
+
+// The context the AI evaluates the questions against. Accepts text or a JQ template in `{{ }}`. Exactly one of `state` or `stateJson` must be set.
+func (o WorkflowNodeDecisionPtrOutput) State() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *WorkflowNodeDecision) *string {
+		if v == nil {
+			return nil
+		}
+		return v.State
+	}).(pulumi.StringPtrOutput)
+}
+
+// The context the AI evaluates the questions against, as a JSON encoded object. Exactly one of `state` or `stateJson` must be set.
+func (o WorkflowNodeDecisionPtrOutput) StateJson() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *WorkflowNodeDecision) *string {
+		if v == nil {
+			return nil
+		}
+		return v.StateJson
+	}).(pulumi.StringPtrOutput)
+}
+
+// The maximum time in minutes a run of this node may stay open before it times out. Between `60` and `43200` (30 days). When omitted, Port applies its default for this node type.
+func (o WorkflowNodeDecisionPtrOutput) TimeoutMinutes() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *WorkflowNodeDecision) *int {
+		if v == nil {
+			return nil
+		}
+		return v.TimeoutMinutes
+	}).(pulumi.IntPtrOutput)
+}
+
+type WorkflowNodeDecisionQuestions struct {
+	// For `boolean` questions, the optional description of the `true` and `false` answers (keys `true` and `false`). For `choice` questions, the options keyed by outlet identifier, at least two. Cannot be combined with `scoreLevels`.
+	Criteria map[string]string `pulumi:"criteria"`
+	// The question the AI answers.
+	Instructions string `pulumi:"instructions"`
+	// For `score` questions, the levels the AI picks from, at least two. Cannot be combined with `criteria`.
+	ScoreLevels []string `pulumi:"scoreLevels"`
+	// The type of the question: `boolean` routes to the `yes` or `no` outlet, `choice` routes to one outlet per `criteria` key, and `score` picks one of the `scoreLevels` without branching.
+	Type string `pulumi:"type"`
+}
+
+// WorkflowNodeDecisionQuestionsInput is an input type that accepts WorkflowNodeDecisionQuestionsArgs and WorkflowNodeDecisionQuestionsOutput values.
+// You can construct a concrete instance of `WorkflowNodeDecisionQuestionsInput` via:
+//
+//	WorkflowNodeDecisionQuestionsArgs{...}
+type WorkflowNodeDecisionQuestionsInput interface {
+	pulumi.Input
+
+	ToWorkflowNodeDecisionQuestionsOutput() WorkflowNodeDecisionQuestionsOutput
+	ToWorkflowNodeDecisionQuestionsOutputWithContext(context.Context) WorkflowNodeDecisionQuestionsOutput
+}
+
+type WorkflowNodeDecisionQuestionsArgs struct {
+	// For `boolean` questions, the optional description of the `true` and `false` answers (keys `true` and `false`). For `choice` questions, the options keyed by outlet identifier, at least two. Cannot be combined with `scoreLevels`.
+	Criteria pulumi.StringMapInput `pulumi:"criteria"`
+	// The question the AI answers.
+	Instructions pulumi.StringInput `pulumi:"instructions"`
+	// For `score` questions, the levels the AI picks from, at least two. Cannot be combined with `criteria`.
+	ScoreLevels pulumi.StringArrayInput `pulumi:"scoreLevels"`
+	// The type of the question: `boolean` routes to the `yes` or `no` outlet, `choice` routes to one outlet per `criteria` key, and `score` picks one of the `scoreLevels` without branching.
+	Type pulumi.StringInput `pulumi:"type"`
+}
+
+func (WorkflowNodeDecisionQuestionsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkflowNodeDecisionQuestions)(nil)).Elem()
+}
+
+func (i WorkflowNodeDecisionQuestionsArgs) ToWorkflowNodeDecisionQuestionsOutput() WorkflowNodeDecisionQuestionsOutput {
+	return i.ToWorkflowNodeDecisionQuestionsOutputWithContext(context.Background())
+}
+
+func (i WorkflowNodeDecisionQuestionsArgs) ToWorkflowNodeDecisionQuestionsOutputWithContext(ctx context.Context) WorkflowNodeDecisionQuestionsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkflowNodeDecisionQuestionsOutput)
+}
+
+// WorkflowNodeDecisionQuestionsMapInput is an input type that accepts WorkflowNodeDecisionQuestionsMap and WorkflowNodeDecisionQuestionsMapOutput values.
+// You can construct a concrete instance of `WorkflowNodeDecisionQuestionsMapInput` via:
+//
+//	WorkflowNodeDecisionQuestionsMap{ "key": WorkflowNodeDecisionQuestionsArgs{...} }
+type WorkflowNodeDecisionQuestionsMapInput interface {
+	pulumi.Input
+
+	ToWorkflowNodeDecisionQuestionsMapOutput() WorkflowNodeDecisionQuestionsMapOutput
+	ToWorkflowNodeDecisionQuestionsMapOutputWithContext(context.Context) WorkflowNodeDecisionQuestionsMapOutput
+}
+
+type WorkflowNodeDecisionQuestionsMap map[string]WorkflowNodeDecisionQuestionsInput
+
+func (WorkflowNodeDecisionQuestionsMap) ElementType() reflect.Type {
+	return reflect.TypeOf((*map[string]WorkflowNodeDecisionQuestions)(nil)).Elem()
+}
+
+func (i WorkflowNodeDecisionQuestionsMap) ToWorkflowNodeDecisionQuestionsMapOutput() WorkflowNodeDecisionQuestionsMapOutput {
+	return i.ToWorkflowNodeDecisionQuestionsMapOutputWithContext(context.Background())
+}
+
+func (i WorkflowNodeDecisionQuestionsMap) ToWorkflowNodeDecisionQuestionsMapOutputWithContext(ctx context.Context) WorkflowNodeDecisionQuestionsMapOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkflowNodeDecisionQuestionsMapOutput)
+}
+
+type WorkflowNodeDecisionQuestionsOutput struct{ *pulumi.OutputState }
+
+func (WorkflowNodeDecisionQuestionsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkflowNodeDecisionQuestions)(nil)).Elem()
+}
+
+func (o WorkflowNodeDecisionQuestionsOutput) ToWorkflowNodeDecisionQuestionsOutput() WorkflowNodeDecisionQuestionsOutput {
+	return o
+}
+
+func (o WorkflowNodeDecisionQuestionsOutput) ToWorkflowNodeDecisionQuestionsOutputWithContext(ctx context.Context) WorkflowNodeDecisionQuestionsOutput {
+	return o
+}
+
+// For `boolean` questions, the optional description of the `true` and `false` answers (keys `true` and `false`). For `choice` questions, the options keyed by outlet identifier, at least two. Cannot be combined with `scoreLevels`.
+func (o WorkflowNodeDecisionQuestionsOutput) Criteria() pulumi.StringMapOutput {
+	return o.ApplyT(func(v WorkflowNodeDecisionQuestions) map[string]string { return v.Criteria }).(pulumi.StringMapOutput)
+}
+
+// The question the AI answers.
+func (o WorkflowNodeDecisionQuestionsOutput) Instructions() pulumi.StringOutput {
+	return o.ApplyT(func(v WorkflowNodeDecisionQuestions) string { return v.Instructions }).(pulumi.StringOutput)
+}
+
+// For `score` questions, the levels the AI picks from, at least two. Cannot be combined with `criteria`.
+func (o WorkflowNodeDecisionQuestionsOutput) ScoreLevels() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v WorkflowNodeDecisionQuestions) []string { return v.ScoreLevels }).(pulumi.StringArrayOutput)
+}
+
+// The type of the question: `boolean` routes to the `yes` or `no` outlet, `choice` routes to one outlet per `criteria` key, and `score` picks one of the `scoreLevels` without branching.
+func (o WorkflowNodeDecisionQuestionsOutput) Type() pulumi.StringOutput {
+	return o.ApplyT(func(v WorkflowNodeDecisionQuestions) string { return v.Type }).(pulumi.StringOutput)
+}
+
+type WorkflowNodeDecisionQuestionsMapOutput struct{ *pulumi.OutputState }
+
+func (WorkflowNodeDecisionQuestionsMapOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*map[string]WorkflowNodeDecisionQuestions)(nil)).Elem()
+}
+
+func (o WorkflowNodeDecisionQuestionsMapOutput) ToWorkflowNodeDecisionQuestionsMapOutput() WorkflowNodeDecisionQuestionsMapOutput {
+	return o
+}
+
+func (o WorkflowNodeDecisionQuestionsMapOutput) ToWorkflowNodeDecisionQuestionsMapOutputWithContext(ctx context.Context) WorkflowNodeDecisionQuestionsMapOutput {
+	return o
+}
+
+func (o WorkflowNodeDecisionQuestionsMapOutput) MapIndex(k pulumi.StringInput) WorkflowNodeDecisionQuestionsOutput {
+	return pulumi.All(o, k).ApplyT(func(vs []interface{}) WorkflowNodeDecisionQuestions {
+		return vs[0].(map[string]WorkflowNodeDecisionQuestions)[vs[1].(string)]
+	}).(WorkflowNodeDecisionQuestionsOutput)
 }
 
 type WorkflowNodeEventTrigger struct {
@@ -43700,6 +44021,10 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeConditionOutletStatusLabelPtrInput)(nil)).Elem(), WorkflowNodeConditionOutletStatusLabelArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeConditionOutletWorkflowStatusLabelInput)(nil)).Elem(), WorkflowNodeConditionOutletWorkflowStatusLabelArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeConditionOutletWorkflowStatusLabelPtrInput)(nil)).Elem(), WorkflowNodeConditionOutletWorkflowStatusLabelArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeDecisionInput)(nil)).Elem(), WorkflowNodeDecisionArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeDecisionPtrInput)(nil)).Elem(), WorkflowNodeDecisionArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeDecisionQuestionsInput)(nil)).Elem(), WorkflowNodeDecisionQuestionsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeDecisionQuestionsMapInput)(nil)).Elem(), WorkflowNodeDecisionQuestionsMap{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeEventTriggerInput)(nil)).Elem(), WorkflowNodeEventTriggerArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeEventTriggerPtrInput)(nil)).Elem(), WorkflowNodeEventTriggerArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkflowNodeEventTriggerConditionInput)(nil)).Elem(), WorkflowNodeEventTriggerConditionArgs{})
@@ -44206,6 +44531,10 @@ func init() {
 	pulumi.RegisterOutputType(WorkflowNodeConditionOutletStatusLabelPtrOutput{})
 	pulumi.RegisterOutputType(WorkflowNodeConditionOutletWorkflowStatusLabelOutput{})
 	pulumi.RegisterOutputType(WorkflowNodeConditionOutletWorkflowStatusLabelPtrOutput{})
+	pulumi.RegisterOutputType(WorkflowNodeDecisionOutput{})
+	pulumi.RegisterOutputType(WorkflowNodeDecisionPtrOutput{})
+	pulumi.RegisterOutputType(WorkflowNodeDecisionQuestionsOutput{})
+	pulumi.RegisterOutputType(WorkflowNodeDecisionQuestionsMapOutput{})
 	pulumi.RegisterOutputType(WorkflowNodeEventTriggerOutput{})
 	pulumi.RegisterOutputType(WorkflowNodeEventTriggerPtrOutput{})
 	pulumi.RegisterOutputType(WorkflowNodeEventTriggerConditionOutput{})
