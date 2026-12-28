@@ -10091,8 +10091,8 @@ class WorkflowConnection(dict):
         :param str source_identifier: The identifier of the source node
         :param str target_identifier: The identifier of the target node
         :param str description: The description of the connection
-        :param bool fallback: Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `source_outlet_identifier`. Not allowed on connections leaving a `decision` node.
-        :param str source_outlet_identifier: The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
+        :param bool fallback: Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches, or as the "On timeout" branch of an `input` node, taken when no response arrives before `timeout_minutes`. Cannot be combined with `source_outlet_identifier`. Not allowed on connections leaving any other node type.
+        :param str source_outlet_identifier: The outlet of the source node this connection leaves from. Connections leaving a `condition` or `input` node must set either this or `fallback`. Required for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
         """
         pulumi.set(__self__, "source_identifier", source_identifier)
         pulumi.set(__self__, "target_identifier", target_identifier)
@@ -10131,7 +10131,7 @@ class WorkflowConnection(dict):
     @pulumi.getter
     def fallback(self) -> Optional[bool]:
         """
-        Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `source_outlet_identifier`. Not allowed on connections leaving a `decision` node.
+        Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches, or as the "On timeout" branch of an `input` node, taken when no response arrives before `timeout_minutes`. Cannot be combined with `source_outlet_identifier`. Not allowed on connections leaving any other node type.
         """
         return pulumi.get(self, "fallback")
 
@@ -10139,7 +10139,7 @@ class WorkflowConnection(dict):
     @pulumi.getter(name="sourceOutletIdentifier")
     def source_outlet_identifier(self) -> Optional[str]:
         """
-        The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
+        The outlet of the source node this connection leaves from. Connections leaving a `condition` or `input` node must set either this or `fallback`. Required for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
         """
         return pulumi.get(self, "source_outlet_identifier")
 
@@ -10210,7 +10210,7 @@ class WorkflowNode(dict):
         :param 'WorkflowNodeEventTriggerArgs' event_trigger: An event trigger node that starts the workflow when an entity event occurs.
         :param 'WorkflowNodeExecuteWorkflowArgs' execute_workflow: An execute workflow node that starts a run of another workflow through one of its `workflow_trigger` nodes. A workflow cannot execute itself, directly or through other workflows: Port fails such a run when it starts.
         :param str icon: The icon of the node
-        :param 'WorkflowNodeInputArgs' input: An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `source_outlet_identifier`.
+        :param 'WorkflowNodeInputArgs' input: An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `source_outlet_identifier` or `fallback`.
         :param 'WorkflowNodeKafkaArgs' kafka: A Kafka node that publishes a message to the organization's Kafka topic.
         :param Sequence[str] links: Link templates (supporting `{{ .result.field }}` interpolation) evaluated when the node run completes (max 3)
         :param 'WorkflowNodeScheduleTriggerArgs' schedule_trigger: A schedule trigger node that starts the workflow on a cron schedule.
@@ -10342,7 +10342,7 @@ class WorkflowNode(dict):
     @pulumi.getter
     def input(self) -> Optional['outputs.WorkflowNodeInput']:
         """
-        An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `source_outlet_identifier`.
+        An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `source_outlet_identifier` or `fallback`.
         """
         return pulumi.get(self, "input")
 

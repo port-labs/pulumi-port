@@ -23121,11 +23121,11 @@ func (o WebhookSecurityPtrOutput) SignaturePrefix() pulumi.StringPtrOutput {
 type WorkflowConnection struct {
 	// The description of the connection
 	Description *string `pulumi:"description"`
-	// Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `sourceOutletIdentifier`. Not allowed on connections leaving a `decision` node.
+	// Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches, or as the "On timeout" branch of an `input` node, taken when no response arrives before `timeoutMinutes`. Cannot be combined with `sourceOutletIdentifier`. Not allowed on connections leaving any other node type.
 	Fallback *bool `pulumi:"fallback"`
 	// The identifier of the source node
 	SourceIdentifier string `pulumi:"sourceIdentifier"`
-	// The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
+	// The outlet of the source node this connection leaves from. Connections leaving a `condition` or `input` node must set either this or `fallback`. Required for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
 	SourceOutletIdentifier *string `pulumi:"sourceOutletIdentifier"`
 	// The identifier of the target node
 	TargetIdentifier string `pulumi:"targetIdentifier"`
@@ -23145,11 +23145,11 @@ type WorkflowConnectionInput interface {
 type WorkflowConnectionArgs struct {
 	// The description of the connection
 	Description pulumi.StringPtrInput `pulumi:"description"`
-	// Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `sourceOutletIdentifier`. Not allowed on connections leaving a `decision` node.
+	// Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches, or as the "On timeout" branch of an `input` node, taken when no response arrives before `timeoutMinutes`. Cannot be combined with `sourceOutletIdentifier`. Not allowed on connections leaving any other node type.
 	Fallback pulumi.BoolPtrInput `pulumi:"fallback"`
 	// The identifier of the source node
 	SourceIdentifier pulumi.StringInput `pulumi:"sourceIdentifier"`
-	// The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
+	// The outlet of the source node this connection leaves from. Connections leaving a `condition` or `input` node must set either this or `fallback`. Required for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
 	SourceOutletIdentifier pulumi.StringPtrInput `pulumi:"sourceOutletIdentifier"`
 	// The identifier of the target node
 	TargetIdentifier pulumi.StringInput `pulumi:"targetIdentifier"`
@@ -23211,7 +23211,7 @@ func (o WorkflowConnectionOutput) Description() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkflowConnection) *string { return v.Description }).(pulumi.StringPtrOutput)
 }
 
-// Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `sourceOutletIdentifier`. Not allowed on connections leaving a `decision` node.
+// Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches, or as the "On timeout" branch of an `input` node, taken when no response arrives before `timeoutMinutes`. Cannot be combined with `sourceOutletIdentifier`. Not allowed on connections leaving any other node type.
 func (o WorkflowConnectionOutput) Fallback() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v WorkflowConnection) *bool { return v.Fallback }).(pulumi.BoolPtrOutput)
 }
@@ -23221,7 +23221,7 @@ func (o WorkflowConnectionOutput) SourceIdentifier() pulumi.StringOutput {
 	return o.ApplyT(func(v WorkflowConnection) string { return v.SourceIdentifier }).(pulumi.StringOutput)
 }
 
-// The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
+// The outlet of the source node this connection leaves from. Connections leaving a `condition` or `input` node must set either this or `fallback`. Required for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
 func (o WorkflowConnectionOutput) SourceOutletIdentifier() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkflowConnection) *string { return v.SourceOutletIdentifier }).(pulumi.StringPtrOutput)
 }
@@ -23270,7 +23270,7 @@ type WorkflowNode struct {
 	Icon *string `pulumi:"icon"`
 	// The identifier of the node
 	Identifier string `pulumi:"identifier"`
-	// An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `sourceOutletIdentifier`.
+	// An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `sourceOutletIdentifier` or `fallback`.
 	Input             *WorkflowNodeInputType         `pulumi:"input"`
 	IntegrationAction *WorkflowNodeIntegrationAction `pulumi:"integrationAction"`
 	// A Kafka node that publishes a message to the organization's Kafka topic.
@@ -23326,7 +23326,7 @@ type WorkflowNodeArgs struct {
 	Icon pulumi.StringPtrInput `pulumi:"icon"`
 	// The identifier of the node
 	Identifier pulumi.StringInput `pulumi:"identifier"`
-	// An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `sourceOutletIdentifier`.
+	// An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `sourceOutletIdentifier` or `fallback`.
 	Input             WorkflowNodeInputTypePtrInput         `pulumi:"input"`
 	IntegrationAction WorkflowNodeIntegrationActionPtrInput `pulumi:"integrationAction"`
 	// A Kafka node that publishes a message to the organization's Kafka topic.
@@ -23448,7 +23448,7 @@ func (o WorkflowNodeOutput) Identifier() pulumi.StringOutput {
 	return o.ApplyT(func(v WorkflowNode) string { return v.Identifier }).(pulumi.StringOutput)
 }
 
-// An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `sourceOutletIdentifier`.
+// An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `sourceOutletIdentifier` or `fallback`.
 func (o WorkflowNodeOutput) Input() WorkflowNodeInputTypePtrOutput {
 	return o.ApplyT(func(v WorkflowNode) *WorkflowNodeInputType { return v.Input }).(WorkflowNodeInputTypePtrOutput)
 }

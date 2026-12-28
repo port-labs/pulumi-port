@@ -2911,7 +2911,7 @@ export interface WorkflowConnection {
      */
     description?: string;
     /**
-     * Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `sourceOutletIdentifier`. Not allowed on connections leaving a `decision` node.
+     * Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches, or as the "On timeout" branch of an `input` node, taken when no response arrives before `timeoutMinutes`. Cannot be combined with `sourceOutletIdentifier`. Not allowed on connections leaving any other node type.
      */
     fallback?: boolean;
     /**
@@ -2919,7 +2919,7 @@ export interface WorkflowConnection {
      */
     sourceIdentifier: string;
     /**
-     * The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
+     * The outlet of the source node this connection leaves from. Connections leaving a `condition` or `input` node must set either this or `fallback`. Required for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
      */
     sourceOutletIdentifier?: string;
     /**
@@ -2966,7 +2966,7 @@ export interface WorkflowNode {
      */
     identifier: string;
     /**
-     * An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `sourceOutletIdentifier`.
+     * An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `sourceOutletIdentifier` or `fallback`.
      */
     input?: outputs.WorkflowNodeInput;
     integrationAction?: outputs.WorkflowNodeIntegrationAction;

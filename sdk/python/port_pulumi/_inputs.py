@@ -14145,11 +14145,11 @@ if not MYPY:
         """
         fallback: NotRequired[pulumi.Input[bool]]
         """
-        Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `source_outlet_identifier`. Not allowed on connections leaving a `decision` node.
+        Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches, or as the "On timeout" branch of an `input` node, taken when no response arrives before `timeout_minutes`. Cannot be combined with `source_outlet_identifier`. Not allowed on connections leaving any other node type.
         """
         source_outlet_identifier: NotRequired[pulumi.Input[str]]
         """
-        The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
+        The outlet of the source node this connection leaves from. Connections leaving a `condition` or `input` node must set either this or `fallback`. Required for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
         """
 elif False:
     WorkflowConnectionArgsDict: TypeAlias = Mapping[str, Any]
@@ -14166,8 +14166,8 @@ class WorkflowConnectionArgs:
         :param pulumi.Input[str] source_identifier: The identifier of the source node
         :param pulumi.Input[str] target_identifier: The identifier of the target node
         :param pulumi.Input[str] description: The description of the connection
-        :param pulumi.Input[bool] fallback: Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `source_outlet_identifier`. Not allowed on connections leaving a `decision` node.
-        :param pulumi.Input[str] source_outlet_identifier: The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
+        :param pulumi.Input[bool] fallback: Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches, or as the "On timeout" branch of an `input` node, taken when no response arrives before `timeout_minutes`. Cannot be combined with `source_outlet_identifier`. Not allowed on connections leaving any other node type.
+        :param pulumi.Input[str] source_outlet_identifier: The outlet of the source node this connection leaves from. Connections leaving a `condition` or `input` node must set either this or `fallback`. Required for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
         """
         pulumi.set(__self__, "source_identifier", source_identifier)
         pulumi.set(__self__, "target_identifier", target_identifier)
@@ -14218,7 +14218,7 @@ class WorkflowConnectionArgs:
     @pulumi.getter
     def fallback(self) -> Optional[pulumi.Input[bool]]:
         """
-        Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches. Cannot be combined with `source_outlet_identifier`. Not allowed on connections leaving a `decision` node.
+        Marks this connection as the fallback branch of a `condition` node, taken when no outlet matches, or as the "On timeout" branch of an `input` node, taken when no response arrives before `timeout_minutes`. Cannot be combined with `source_outlet_identifier`. Not allowed on connections leaving any other node type.
         """
         return pulumi.get(self, "fallback")
 
@@ -14230,7 +14230,7 @@ class WorkflowConnectionArgs:
     @pulumi.getter(name="sourceOutletIdentifier")
     def source_outlet_identifier(self) -> Optional[pulumi.Input[str]]:
         """
-        The outlet of the source node this connection leaves from. Required for `condition` and `input` nodes, and for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
+        The outlet of the source node this connection leaves from. Connections leaving a `condition` or `input` node must set either this or `fallback`. Required for `decision` nodes whose question is `boolean` or `choice`. Not allowed for any other node type.
         """
         return pulumi.get(self, "source_outlet_identifier")
 
@@ -14279,7 +14279,7 @@ if not MYPY:
         """
         input: NotRequired[pulumi.Input['WorkflowNodeInputArgsDict']]
         """
-        An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `source_outlet_identifier`.
+        An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `source_outlet_identifier` or `fallback`.
         """
         integration_action: NotRequired[pulumi.Input['WorkflowNodeIntegrationActionArgsDict']]
         kafka: NotRequired[pulumi.Input['WorkflowNodeKafkaArgsDict']]
@@ -14361,7 +14361,7 @@ class WorkflowNodeArgs:
         :param pulumi.Input['WorkflowNodeEventTriggerArgs'] event_trigger: An event trigger node that starts the workflow when an entity event occurs.
         :param pulumi.Input['WorkflowNodeExecuteWorkflowArgs'] execute_workflow: An execute workflow node that starts a run of another workflow through one of its `workflow_trigger` nodes. A workflow cannot execute itself, directly or through other workflows: Port fails such a run when it starts.
         :param pulumi.Input[str] icon: The icon of the node
-        :param pulumi.Input['WorkflowNodeInputArgs'] input: An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `source_outlet_identifier`.
+        :param pulumi.Input['WorkflowNodeInputArgs'] input: An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `source_outlet_identifier` or `fallback`.
         :param pulumi.Input['WorkflowNodeKafkaArgs'] kafka: A Kafka node that publishes a message to the organization's Kafka topic.
         :param pulumi.Input[Sequence[pulumi.Input[str]]] links: Link templates (supporting `{{ .result.field }}` interpolation) evaluated when the node run completes (max 3)
         :param pulumi.Input['WorkflowNodeScheduleTriggerArgs'] schedule_trigger: A schedule trigger node that starts the workflow on a cron schedule.
@@ -14529,7 +14529,7 @@ class WorkflowNodeArgs:
     @pulumi.getter
     def input(self) -> Optional[pulumi.Input['WorkflowNodeInputArgs']]:
         """
-        An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `source_outlet_identifier`.
+        An input node that pauses the workflow and waits for a human response. Connections leaving this node must set `source_outlet_identifier` or `fallback`.
         """
         return pulumi.get(self, "input")
 
